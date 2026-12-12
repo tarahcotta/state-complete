@@ -16,6 +16,10 @@ const themes = tokens.color.themes.map(t => t.id);
 const first = themes[0];
 const valueFor = (v, theme) => (typeof v === 'string' ? v : v[theme] ?? v[first]);
 const lines = [`/* ${tokens.name} — generated from tokens/tokens.json by scripts/build.mjs. Do not edit. */`];
+// Self-hosted fonts (paths relative to tokens/tokens.css)
+for (const f of tokens.type.fonts ?? []) {
+  lines.push(`@font-face { font-family: "${f.family}"; src: url("../${f.file}") format("woff2"); font-weight: ${f.weight}; font-style: ${f.style ?? 'normal'}; font-display: swap;${f.unicodeRange ? ` unicode-range: ${f.unicodeRange};` : ''} }`);
+}
 themes.forEach((theme, i) => {
   const sel = i === 0 ? `:root, [data-theme="${theme}"]` : `[data-theme="${theme}"]`;
   lines.push(`${sel} {`);
@@ -30,6 +34,12 @@ lines.push('}');
 for (const g of tokens.type.groups) for (const s of g.styles) {
   lines.push(`.${s.name} { font-family: var(--font-${s.family ?? g.family}); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''} }`);
 }
+// Responsive display: one size down on narrow screens
+const ds = tokens.type.groups.flatMap(g => g.styles).find(s => s.name === 'display-s');
+if (ds) lines.push(`@media (max-width: 639px) { .display { font-size: ${ds.fontSize}; line-height: ${ds.lineHeight}; letter-spacing: ${ds.letterSpacing ?? 'normal'}; } }`);
+// Typography utilities
+lines.push('.tabular-nums { font-variant-numeric: tabular-nums; } /* counts, prices, tables, pagination, stats */');
+lines.push('.prose { max-width: 65ch; } /* 45–75 characters per line for running text */');
 lines.push('@media (prefers-color-scheme: dark) { :root:not([data-theme]) {');
 for (const t of tokens.color.tokens) lines.push(`  --${t.name}: ${valueFor(t.value, 'dark')};`);
 for (const t of tokens.shadow?.tokens ?? []) lines.push(`  --${t.name}: ${valueFor(t.value, 'dark')};`);

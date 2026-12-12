@@ -40,7 +40,25 @@ Two themes, Light and Dark, with the same token names. Pick tokens by role:
 `text-on-accent` flips from white to near-black in Dark, because `bg-accent` turns light (#818cf8) there. Don't hard-code white on accent.
 
 ### Type
-Inter on a 4px baseline: `display` 40/48, `heading-l` 24/32, `heading-s` 16/24, `body-m` 14/20, `body-s` 12/16, `label-m` 14/20 medium, `label-s` 12/16 medium. One display per page at most. Don't put errors that block a task in `body-s`.
+Inter for UI text and Roboto Mono for code. Both are self-hosted as variable fonts in `fonts/` (Inter under the SIL Open Font License 1.1, Roboto Mono under Apache 2.0), so nothing depends on Google Fonts.
+
+| Style | Size / line | Weight | Use | Usual level |
+|---|---|---|---|---|
+| `display` | 40/48 (32/40 below 640px) | 700 | Empty states and first-run headers only, one per page. Not marketing heroes. | h1 |
+| `heading-l` | 24/32 | 600 | Page title; stat values | h1 |
+| `heading-m` | 20/28 | 600 | Dialog and drawer titles, major sections | h2 |
+| `heading-s` | 16/24 | 600 | Card, form-section and panel titles | h2–h3 |
+| `body-m` | 14/20 | 400 | Default text, field values | — |
+| `body-s` | 12/16 | 400 | Helper text, metadata. Never for errors that block a task. | — |
+| `label-m` | 14/20 | 500 | Buttons, labels, tabs, menu items | — |
+| `label-s` | 12/16 | 500 | Badges, counts, overlines | — |
+| `mono-s` | 12/16 | 400 | IDs, keys, codes, shortcuts (`ws_8F2kQ9`, ⌘K) | — |
+
+**The heading level follows the page outline, not the size.** A `heading-s` card title can be an h2 when it sits directly under the page title. Never skip levels.
+
+**Numbers that change or line up** (counts, stats, prices, tables, pagination, calendars) use tabular figures: `.tabular-nums`, or `font-variant-numeric: tabular-nums`. In Figma, turn on Tabular figures in the text's Type details.
+
+**Line length:** keep running text to 45–75 characters per line (`.prose`, `max-width: 65ch`). Alerts and card bodies already do this.
 
 ### Space and shape
 Spacing runs `spacing-2xs` (2) to `spacing-3xl` (48) on a 4/8 grid: 16 inside cards, 24 between cards, 32 page gutters. Radius: `radius-sm` 4 (checkboxes, badges), `radius-md` 8 (buttons, inputs), `radius-lg` 12 (cards, dialogs), `radius-full` (toggles, avatars).
@@ -85,6 +103,5 @@ Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon: live Rea
 
 ## Not synced
 - **Remaining Figma components**, still designed in Figma only: Button group, Avatar, Dropdown, Textarea, Radio group, Select, Combobox, Action panel, Form layout, Sign-in form, Password reset, Data list, Table, Grid list, Feed, Description list, Stats, Calendar, Notification, Modal dialog, Drawer, Breadcrumbs, Pagination, Progress bar and Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Divider, List container, Media object, Container, App shell.
-- **Fonts:** Inter loads from Google Fonts. No font files are stored here.
 - **Effects:** none are defined in the source file. The focus ring is the only shadow.
 - Primitive palette (gray, indigo, red, green, amber scales): only the semantic tokens are carried over.

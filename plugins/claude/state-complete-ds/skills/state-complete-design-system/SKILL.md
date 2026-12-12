@@ -32,7 +32,7 @@ Apply this system to any UI work. Every component ships every state it can be in
 - Sentence case everywhere. Empty states explain what goes there and offer one action.
 
 ## Type, space, shape
-Inter. Styles: display 40/48 700, heading-l 24/32 600, heading-s 16/24 600, body-m 14/20, body-s 12/16, label-m 14/20 500, label-s 12/16 500. Spacing 2/4/8/12/16/24/32/48. Radius 4 (checkbox, badge), 8 (button, input), 12 (card, dialog), full (toggle, avatar). Flat surfaces: border-subtle plus the canvas/surface contrast. Shadows only for floating layers.
+Inter (UI) and Roboto Mono (IDs, codes, shortcuts), self-hosted. Styles: display 40/48 700 (32/40 under 640px; empty states and first-run only), heading-l 24/32 600 (h1), heading-m 20/28 600 (dialog titles, h2), heading-s 16/24 600 (cards and sections), body-m 14/20, body-s 12/16, label-m 14/20 500, label-s 12/16 500, mono-s 12/16. The heading level follows the outline, not the size. Numbers that change or line up use tabular-nums. Running text is 65ch max. Spacing 2/4/8/12/16/24/32/48. Radius 4 (checkbox, badge), 8 (button, input), 12 (card, dialog), full (toggle, avatar). Flat surfaces: border-subtle plus the canvas/surface contrast. Shadows only for floating layers.
 
 ## Icons
 Use only glyphs from icons.json at 16 (default) or 24 (stroke 2). Decorative next to a label: `aria-hidden`. Icon-only control: `aria-label` on the control and a 24×24 target. Names describe shapes, not meanings.

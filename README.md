@@ -8,6 +8,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Figma a11y kit** | [A11y Annotations Kit](https://www.figma.com/design/tf3dtFoN32NlpTlZRlAnV8): pins, spec cards, heading tags and landmark regions |
 | **Tokens** | [`tokens/tokens.json`](tokens/tokens.json) → [`tokens/tokens.css`](tokens/tokens.css) |
 | **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon |
+| **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
 | **Figma plugin** | [`plugins/figma/annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design |
@@ -61,4 +62,4 @@ Figma variables are updated by hand from `tokens.json` for now. Automating that 
 
 ## License
 
-Code (tokens, React, icons, plugins, scripts): [MIT](LICENSE). The Figma Community files are published under Figma's Community license (CC BY 4.0).
+Code (tokens, React, icons, plugins, scripts): [MIT](LICENSE). Fonts keep their own licenses: [Inter](fonts/LICENSE-Inter.txt) (SIL OFL 1.1), [Roboto Mono](fonts/LICENSE-RobotoMono.txt) (Apache 2.0). The Figma Community files are published under Figma's Community license (CC BY 4.0).

@@ -4,6 +4,13 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Typography
+- Self-hosted fonts: Inter and Roboto Mono variable woff2 (latin + latin-ext) in `fonts/`, with their licenses. `tokens.css` declares `@font-face`; nothing loads from Google Fonts.
+- New styles: `heading-m` 20/28 (dialog and drawer titles), `display-s` 32/40 (display below 640px, applied automatically), `mono-s` 12/16 Roboto Mono (IDs, keys, shortcuts).
+- Every style documents its usual HTML level; `display` is scoped to empty states and first-run headers.
+- Utilities: `.tabular-nums` and `.prose` (65ch). Badges, tab counts and alerts use them.
+- Figma: Heading/M, Display/S and Mono/S text styles; Modal titles use Heading/M; ⌘ shortcuts use Mono/S. Every text style's description carries its level and usage, including where to turn on tabular figures (the plugin API can't set OpenType features).
+
 ### Figma
 - Every component is auto layout, including Avatar, Radio, Toggle track, progress track, icon frames and glyph frames (219 frames converted). The Toggle thumb now moves by alignment instead of x position.
 - Responsive pass, checked by resizing all 310 variants to 70% and 160%: 23 fixed children now Fill, 39 long texts wrap, Select/Combobox values truncate, Breadcrumbs wrap, Pagination spreads, Steps share the width, and progress fill scales with the track.
