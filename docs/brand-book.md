@@ -1,0 +1,82 @@
+# State-Complete Components
+
+A neutral, platform-agnostic UI kit in which every component ships every state it can be in: default, hover, pressed, focus, disabled, loading, empty, error, partial and success. Each state comes with the reason it looks the way it does.
+
+The source is the Figma file [State-Complete Components Kit](https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ): 60+ component sets in 11 batches, four built page examples, and Light and Dark modes. This system carries its tokens, its rules, and the eight most-used components as live React.
+
+## Principles
+
+1. **Design the unhappy paths first.** A component isn't finished until loading, empty, error and disabled are drawn. Engineers fill gaps on their own, and the results rarely match.
+2. **Every state carries its reason.** The Figma matrices pair each state with its trigger and a USE WHEN / AVOID note. Keep that habit in code comments and PR descriptions.
+3. **Tokens, not values.** Every color is a semantic token (`bg-*`, `text-*`, `border-*`). Theming swaps values; component code never changes.
+4. **Accessible by construction.** AA contrast in both themes, 24×24 minimum targets, visible focus, and the right ARIA built into each component, not added afterwards.
+5. **Neutral on purpose.** One accent hue, gray everything else, no gradients or decorative shadows. The kit should disappear under your brand.
+
+## Content fundamentals
+
+- **Buttons say what happens:** verb + object. "Save changes", "Send invite", "Delete project". Never "OK", "Submit", "Yes".
+- **Errors say what happened and how to fix it:** "Add the domain after @, like name@example.com", not "Invalid email". Never blame the user.
+- **Sign-in doesn't reveal which accounts exist** in the generic pattern: "Email or password is incorrect." The identifier-first pattern asks for the email on its own step, so it can say "No account found for sam@acme.com". Choose the pattern deliberately: identifier-first trades enumeration resistance for clarity. Rate-limit it either way.
+- **Password reset always confirms neutrally:** "If an account exists for that email, a reset link is on its way."
+- **Destructive confirmations name the object and the scope:** "Removes Acme Studio, its 24 projects and all files for every member. This can't be undone."
+- **Sentence case everywhere**, including buttons and titles. Numerals for numbers ("3 days").
+- **Empty states teach and offer one action:** what goes here, why it's useful, and the button that creates the first one.
+
+## Visual foundations
+
+### Color
+Two themes, Light and Dark, with the same token names. Pick tokens by role:
+
+| Role | Tokens | Rule |
+|---|---|---|
+| Page and surfaces | `bg-canvas`, `bg-surface`, `bg-subtle` | Canvas is the page and the inside of inputs; surface is cards and shells; subtle is quiet fills. |
+| Action | `bg-accent` (+ hover, pressed), `text-on-accent` | One primary action per view. |
+| Destruction | `bg-danger` (+ hover, pressed) | Delete and revoke only. Errors use the `*-danger-subtle` / `text-danger` pair. |
+| Status | `bg-{success,warning,danger}-subtle` + matching `text-*` | Always paired with words or an icon. |
+| Text | `text-primary`, `text-secondary` | Secondary is for helper and meta text. Its lowest pair is 4.57:1 on `bg-subtle` in Light. |
+| Lines | `border-default` (controls, ≥3:1), `border-subtle` (dividers, decorative), `border-focus`, `border-danger` | A control's boundary always uses `border-default`. |
+| Disabled | `bg-disabled`, `text-disabled`, `border-disabled` | Fail contrast on purpose (WCAG exempts disabled controls). Never use them for placeholders or readable content. |
+
+`text-on-accent` flips from white to near-black in Dark, because `bg-accent` turns light (#818cf8) there. Don't hard-code white on accent.
+
+### Type
+Inter on a 4px baseline: `display` 40/48, `heading-l` 24/32, `heading-s` 16/24, `body-m` 14/20, `body-s` 12/16, `label-m` 14/20 medium, `label-s` 12/16 medium. One display per page at most. Don't put errors that block a task in `body-s`.
+
+### Space and shape
+Spacing runs `spacing-2xs` (2) to `spacing-3xl` (48) on a 4/8 grid: 16 inside cards, 24 between cards, 32 page gutters. Radius: `radius-sm` 4 (checkboxes, badges), `radius-md` 8 (buttons, inputs), `radius-lg` 12 (cards, dialogs), `radius-full` (toggles, avatars).
+
+### Depth
+Flat by default: surfaces separate with `border-subtle` and the canvas/surface contrast. Only floating layers (menus, dialogs, toasts) get elevation, and the scrim behind dialogs is `bg-scrim`.
+
+### Focus
+Every interactive element shows `--focus-ring` on `:focus-visible`: a 2px ring with a 2px gap in the canvas color, so it stays visible against accent fills in both themes.
+
+## Iconography
+57 original outline glyphs (the **Icon** component in code and in Figma; SVGs in the Icons asset group). They sit on a 16px grid with a 1.5px stroke and round caps and joins, sized to match Inter at 14px. Use 16 by default and 24 (2px stroke) for empty states and page headers. Color comes from `currentColor`, so set it with `text-*` tokens. Interactive icons sit in 24×24 hit areas. Icons next to a text label are `aria-hidden`. An icon-only control needs an `aria-label` on the control. Names describe shapes (`trash`), not meanings (`delete`).
+
+## Accessibility baseline (WCAG 2.2 AA)
+- **Contrast:** 4,340 text layers in the Figma file were checked against the backgrounds they actually sit on, in both themes: 0 failures. The token-pair audit (76 pairs) also passes. Control boundaries and focus rings meet 3:1.
+- **Targets:** 24×24 minimum. Close buttons on Alert, Notification, Modal and Drawer use a 24px hit area around a 16px icon.
+- **Disabled buttons:** prefer enabled buttons that validate on click and move focus to the first error. When a button must be unavailable, use `aria-disabled` (still focusable and announced), not the `disabled` attribute.
+- **Live regions:** a danger alert uses `role="alert"`; info, success and warning use `role="status"`. Toasts are polite.
+- **Motion:** spinners slow down and toggles stop animating under `prefers-reduced-motion`.
+- **Not covered by design files:** keyboard order across a whole page, accessible names for your own content, reflow at 320px (1.4.10) and text spacing (1.4.12). Test them in code.
+
+## Slots
+The Figma components use native slots (Button Leading/Trailing, Text field Leading/Trailing, Data list Items, Card Body, Alert Actions and others). In code, a slot is a prop that takes React nodes: `leading`, `trailing`, `actions`, `footer`, or `children`. Put kit components or your own content in them, the same way you'd drop instances into a Figma slot.
+
+## Your own colors
+Re-theme by changing token values, never component CSS:
+1. Replace `bg-accent`, its hover and pressed steps, `text-accent` and `border-focus` with your brand hue, in both themes.
+2. Re-check `text-on-accent` on all three accent fills (4.5:1). If your brand hue is light, switch `text-on-accent` to dark ink.
+3. Keep `border-default` at 3:1 or more against `bg-canvas` and `bg-surface`.
+4. Re-run a contrast check in both themes before shipping.
+
+## Components here
+Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon: live React on `window.StateKit`, with all states in each preview.
+
+## Not synced
+- **Remaining Figma components**, still designed in Figma only: Button group, Avatar, Dropdown, Textarea, Radio group, Select, Combobox, Action panel, Form layout, Sign-in form, Password reset, Data list, Table, Grid list, Feed, Description list, Stats, Calendar, Notification, Modal dialog, Drawer, Breadcrumbs, Pagination, Progress bar and Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Divider, List container, Media object, Container, App shell.
+- **Fonts:** Inter loads from Google Fonts. No font files are stored here.
+- **Effects:** none are defined in the source file. The focus ring is the only shadow.
+- Primitive palette (gray, indigo, red, green, amber scales): only the semantic tokens are carried over.

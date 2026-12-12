@@ -1,0 +1,17 @@
+{
+  "name": "state-complete",
+  "owner": {
+    "name": "Tarah Cotta"
+  },
+  "metadata": {
+    "description": "State-Complete Components: a design system where every component ships every state, for Claude.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "state-complete-ds",
+      "source": "./plugins/claude/state-complete-ds",
+      "description": "State-Complete Components for Claude: tokens, components, states, writing rules and WCAG AA baseline, plus /state-audit and /a11y-annotate."
+    }
+  ]
+}

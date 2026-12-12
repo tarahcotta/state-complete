@@ -1,0 +1,150 @@
+/* State-Complete Components — every value is a token from tokens.css. */
+.sk-btn, .sk-field, .sk-check, .sk-toggle, .sk-badge, .sk-alert, .sk-tabs, .sk-card { font-family: var(--font-sans); box-sizing: border-box; }
+.sk-btn *, .sk-field *, .sk-check *, .sk-toggle *, .sk-alert *, .sk-tabs *, .sk-card * { box-sizing: border-box; }
+
+@keyframes sk-spin { to { transform: rotate(360deg); } }
+.sk-spinner { animation: sk-spin 0.8s linear infinite; flex: none; }
+@media (prefers-reduced-motion: reduce) { .sk-spinner { animation-duration: 2.4s; } }
+
+/* ---------- Button ---------- */
+.sk-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-sm);
+  min-height: 36px; min-width: 36px; padding: 0 var(--spacing-md);
+  border-radius: var(--radius-md); border: 1px solid transparent;
+  font-size: 14px; line-height: 20px; font-weight: 500; cursor: pointer;
+  transition: background-color 120ms, border-color 120ms;
+}
+.sk-btn:focus-visible, .sk-btn.is-focus { outline: none; box-shadow: var(--focus-ring); }
+.sk-btn--primary { background: var(--bg-accent); color: var(--text-on-accent); }
+.sk-btn--primary:hover, .sk-btn--primary.is-hover { background: var(--bg-accent-hover); }
+.sk-btn--primary:active, .sk-btn--primary.is-pressed { background: var(--bg-accent-pressed); }
+.sk-btn--secondary { background: var(--bg-canvas); color: var(--text-primary); border-color: var(--border-default); }
+.sk-btn--secondary:hover, .sk-btn--secondary.is-hover { background: var(--bg-secondary-hover); border-color: var(--border-hover); }
+.sk-btn--secondary:active, .sk-btn--secondary.is-pressed { background: var(--bg-secondary-pressed); }
+.sk-btn--danger { background: var(--bg-danger); color: var(--text-on-accent); }
+.sk-btn--danger:hover, .sk-btn--danger.is-hover { background: var(--bg-danger-hover); }
+.sk-btn--danger:active, .sk-btn--danger.is-pressed { background: var(--bg-danger-pressed); }
+.sk-btn[aria-disabled="true"] { background: var(--bg-disabled); color: var(--text-disabled); border-color: var(--border-disabled); cursor: not-allowed; }
+.sk-btn[aria-busy="true"] { cursor: progress; }
+
+/* ---------- TextField ---------- */
+.sk-field { display: flex; flex-direction: column; gap: var(--spacing-xs); width: 100%; max-width: 360px; }
+.sk-field__label { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-primary); }
+.sk-field__opt { font-weight: 400; color: var(--text-secondary); }
+.sk-field__control {
+  display: flex; align-items: center; gap: var(--spacing-sm);
+  min-height: 36px; padding: 0 var(--spacing-md);
+  background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: var(--radius-md);
+}
+.sk-field__control:hover, .sk-field.is-hover .sk-field__control { border-color: var(--border-hover); }
+.sk-field__control:focus-within, .sk-field.is-focus .sk-field__control { border-color: var(--border-focus); box-shadow: var(--focus-ring); }
+.sk-field__input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px; line-height: 20px; color: var(--text-primary); padding: 7px 0; }
+.sk-field__input::placeholder { color: var(--text-secondary); }
+.sk-field__icon { display: inline-flex; color: var(--text-secondary); }
+.sk-field__help { margin: 0; display: flex; gap: var(--spacing-xs); align-items: baseline; font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+.sk-field.is-error .sk-field__control { border-color: var(--border-danger); }
+.sk-field.is-error .sk-field__help { color: var(--text-danger); }
+.sk-field__err-mark { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: var(--radius-full); background: var(--bg-danger); color: var(--text-on-accent); font-size: 10px; font-weight: 700; flex: none; }
+.sk-field.is-disabled .sk-field__control { background: var(--bg-disabled); border-color: var(--border-disabled); }
+.sk-field.is-disabled .sk-field__input, .sk-field.is-disabled .sk-field__label { color: var(--text-disabled); }
+.sk-field__input[readonly] { color: var(--text-primary); }
+.sk-field:has(.sk-field__input[readonly]) .sk-field__control { background: var(--bg-subtle); border-color: var(--border-subtle); }
+
+/* ---------- Checkbox ---------- */
+.sk-check { display: inline-flex; align-items: flex-start; gap: var(--spacing-sm); min-height: 24px; padding: 2px 0; cursor: pointer; position: relative; }
+.sk-check__input { position: absolute; opacity: 0; width: 20px; height: 20px; margin: 0; cursor: pointer; }
+.sk-check__box {
+  flex: none; width: 16px; height: 16px; margin-top: 2px; display: grid; place-items: center;
+  background: var(--bg-canvas); border: 1px solid var(--border-default); border-radius: var(--radius-sm); color: transparent;
+}
+.sk-check__box svg { width: 12px; height: 12px; }
+.sk-check:hover .sk-check__box, .sk-check.is-hover .sk-check__box { border-color: var(--border-hover); }
+.sk-check__input:focus-visible + .sk-check__box, .sk-check.is-focus .sk-check__box { box-shadow: var(--focus-ring); }
+.sk-check__input:checked + .sk-check__box, .sk-check__box.is-mixed { background: var(--bg-accent); border-color: var(--bg-accent); color: var(--text-on-accent); }
+.sk-check__text { display: flex; flex-direction: column; }
+.sk-check__label { font-size: 14px; line-height: 20px; color: var(--text-primary); }
+.sk-check__desc { font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+.sk-check.is-disabled { cursor: not-allowed; }
+.sk-check.is-disabled .sk-check__box { background: var(--bg-disabled); border-color: var(--border-disabled); }
+.sk-check.is-disabled .sk-check__input:checked + .sk-check__box { background: var(--bg-disabled); color: var(--text-disabled); }
+.sk-check.is-disabled .sk-check__label { color: var(--text-disabled); }
+
+/* ---------- Toggle ---------- */
+.sk-toggle { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-lg); min-height: 24px; width: 100%; max-width: 420px; }
+.sk-toggle__text { display: flex; flex-direction: column; }
+.sk-toggle__label { font-size: 14px; line-height: 20px; color: var(--text-primary); }
+.sk-toggle__desc { font-size: 12px; line-height: 16px; color: var(--text-secondary); }
+.sk-toggle__track {
+  flex: none; position: relative; width: 40px; height: 24px; padding: 0; cursor: pointer;
+  border-radius: var(--radius-full); border: 1px solid var(--border-default); background: var(--bg-subtle);
+  transition: background-color 120ms;
+}
+.sk-toggle__knob {
+  position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; display: grid; place-items: center;
+  border-radius: var(--radius-full); background: var(--border-default); color: var(--bg-accent);
+  transition: transform 160ms;
+}
+.sk-toggle__knob .sk-spinner { width: 12px; height: 12px; }
+.sk-toggle__track.is-on { background: var(--bg-accent); border-color: var(--bg-accent); }
+.sk-toggle__track.is-on .sk-toggle__knob { transform: translateX(16px); background: var(--text-on-accent); }
+.sk-toggle__track:hover, .sk-toggle.is-hover .sk-toggle__track { border-color: var(--border-hover); }
+.sk-toggle__track.is-on:hover, .sk-toggle.is-hover .sk-toggle__track.is-on { background: var(--bg-accent-hover); border-color: var(--bg-accent-hover); }
+.sk-toggle__track:focus-visible, .sk-toggle.is-focus .sk-toggle__track { outline: none; box-shadow: var(--focus-ring); }
+.sk-toggle__track[aria-disabled="true"] { background: var(--bg-disabled); border-color: var(--border-disabled); cursor: not-allowed; }
+.sk-toggle__track[aria-disabled="true"] .sk-toggle__knob { background: var(--text-disabled); }
+.sk-toggle.is-disabled .sk-toggle__label { color: var(--text-disabled); }
+@media (prefers-reduced-motion: reduce) { .sk-toggle__knob, .sk-toggle__track { transition: none; } }
+
+/* ---------- Badge ---------- */
+.sk-badge { display: inline-flex; align-items: center; gap: var(--spacing-xs); height: 20px; padding: 0 var(--spacing-sm); border-radius: var(--radius-full); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: 0.2px; white-space: nowrap; }
+.sk-badge__dot { width: 6px; height: 6px; border-radius: var(--radius-full); background: currentColor; }
+.sk-badge--neutral { background: var(--bg-subtle); color: var(--text-secondary); }
+.sk-badge--accent { background: var(--bg-accent-subtle); color: var(--text-accent); }
+.sk-badge--success { background: var(--bg-success-subtle); color: var(--text-success); }
+.sk-badge--warning { background: var(--bg-warning-subtle); color: var(--text-warning); }
+.sk-badge--danger { background: var(--bg-danger-subtle); color: var(--text-danger); }
+
+/* ---------- Alert ---------- */
+.sk-alert { display: flex; gap: var(--spacing-md); align-items: flex-start; padding: var(--spacing-md) var(--spacing-lg); border-radius: var(--radius-md); border: 1px solid transparent; color: var(--text-primary); max-width: 640px; }
+.sk-alert__icon { flex: none; margin-top: 2px; }
+.sk-alert__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+.sk-alert__title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 500; }
+.sk-alert__text { font-size: 14px; line-height: 20px; color: var(--text-primary); }
+.sk-alert__actions { display: flex; gap: var(--spacing-sm); margin-top: var(--spacing-xs); }
+.sk-alert__close { flex: none; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); cursor: pointer; }
+.sk-alert__close:hover { background: var(--bg-secondary-hover); color: var(--text-primary); }
+.sk-alert__close:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sk-alert--info { background: var(--bg-accent-subtle); }
+.sk-alert--info .sk-alert__icon { color: var(--text-accent); }
+.sk-alert--success { background: var(--bg-success-subtle); }
+.sk-alert--success .sk-alert__icon { color: var(--text-success); }
+.sk-alert--warning { background: var(--bg-warning-subtle); }
+.sk-alert--warning .sk-alert__icon { color: var(--text-warning); }
+.sk-alert--danger { background: var(--bg-danger-subtle); border-color: var(--border-danger); }
+.sk-alert--danger .sk-alert__icon { color: var(--text-danger); }
+
+/* ---------- Tabs ---------- */
+.sk-tabs__list { display: flex; gap: var(--spacing-xs); border-bottom: 1px solid var(--border-subtle); }
+.sk-tab {
+  position: relative; display: inline-flex; align-items: center; gap: var(--spacing-sm);
+  min-height: 40px; padding: 0 var(--spacing-md); border: 0; background: transparent; cursor: pointer;
+  font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-secondary);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.sk-tab:hover { color: var(--text-primary); background: var(--bg-secondary-hover); }
+.sk-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+.sk-tab.is-selected { color: var(--text-accent); }
+.sk-tab.is-selected::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--bg-accent); }
+.sk-tab__count { font-size: 12px; line-height: 16px; padding: 0 6px; border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--text-secondary); }
+.sk-tabs__panel { padding: var(--spacing-lg) 0; font-size: 14px; line-height: 20px; color: var(--text-primary); }
+.sk-tabs__panel:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: var(--radius-sm); }
+
+/* ---------- Card ---------- */
+.sk-card { background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); overflow: hidden; color: var(--text-primary); }
+.sk-card__header { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-md); padding: var(--spacing-lg) var(--spacing-lg) 0; }
+.sk-card__title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+.sk-card__body { padding: var(--spacing-lg); font-size: 14px; line-height: 20px; }
+.sk-card__footer { display: flex; justify-content: flex-end; gap: var(--spacing-sm); padding: var(--spacing-md) var(--spacing-lg); background: var(--bg-surface); border-top: 1px solid var(--border-subtle); }
+
+/* ---------- Icon ---------- */
+.sk-icon { display: inline-block; flex: none; vertical-align: middle; color: inherit; }

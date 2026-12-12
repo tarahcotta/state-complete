@@ -1,0 +1,43 @@
+---
+name: state-complete-design-system
+description: The State-Complete Components design system (tokens, components, states, writing rules, WCAG AA baseline). Use whenever building, mocking up, styling, theming or reviewing UI, screens, pages, forms, components or front-end code for this user, or when asked to "use my design system", "use State-Complete", "match my kit", or to pick colors, type, spacing, icons or component states.
+---
+
+# State-Complete Components
+
+Apply this system to any UI work. Every component ships every state it can be in, and every color is a semantic token that works in Light and Dark.
+
+## Sources (read only what the task needs)
+- `references/tokens.json`: all tokens. Colors carry `light` and `dark` values; spacing, radius, type and the focus-ring shadow follow.
+- `references/components.md`: usage rules for Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon.
+- `references/index.d.ts`: component props.
+- `references/bundle.js` + `references/bundle.css`: a working React 18 implementation on `window.StateKit` (no build step). Reuse it in HTML artifacts and prototypes instead of rewriting components. Load React 18 UMD from jsDelivr first.
+- `references/icons.json`: 57 outline glyphs (16×16 viewBox, 1.5 stroke, `currentColor`), keyed by name.
+- `references/brand-book.md`: principles, content rules, the full color-role table, the slots model, and how to re-theme.
+
+## Non-negotiables
+1. **Tokens only.** Use `--bg-*`, `--text-*`, `--border-*`, `--spacing-*`, `--radius-*`, `--focus-ring`. Never use raw hex in component code. Emit the tokens as CSS custom properties for `:root, [data-theme="light"]` and `[data-theme="dark"]`, taken from tokens.json.
+2. **Design every state.** For each interactive element, cover default, hover, pressed, focus-visible, disabled, and loading where an action takes time. For each data region, cover loading, empty (first use and no results), error, partial and success. If a state is intentionally left out, say so.
+3. **Buttons stay enabled.** Validate on click, show inline errors, and move focus to the first invalid field. If a button truly can't act, use `aria-disabled="true"` (not `disabled`) with a visible reason.
+4. **AA in both themes.** Text 4.5:1 (3:1 at 24px+). Control boundaries, focus rings and meaningful icons 3:1. Targets at least 24×24. Use the existing pairs: they are pre-checked. Anything new gets checked before it ships.
+5. **`text-on-accent` flips to dark ink in Dark** because the accent turns light. Never hard-code white on accent.
+6. **One primary action per view.** Danger fill only for destructive actions. Status always pairs color with words or an icon.
+7. **Focus:** `box-shadow: var(--focus-ring)` on `:focus-visible` for every interactive element.
+
+## Writing rules
+- Buttons: verb + object ("Save changes", "Send invite"). Never "OK" or "Submit".
+- Errors: what happened + how to fix it. Never blame the user.
+- Sign-in: generic pattern "Email or password is incorrect"; identifier-first pattern may say "No account found for {email}". Password reset always confirms neutrally.
+- Destructive confirmations name the object and the scope, and say it can't be undone.
+- Sentence case everywhere. Empty states explain what goes there and offer one action.
+
+## Type, space, shape
+Inter. Styles: display 40/48 700, heading-l 24/32 600, heading-s 16/24 600, body-m 14/20, body-s 12/16, label-m 14/20 500, label-s 12/16 500. Spacing 2/4/8/12/16/24/32/48. Radius 4 (checkbox, badge), 8 (button, input), 12 (card, dialog), full (toggle, avatar). Flat surfaces: border-subtle plus the canvas/surface contrast. Shadows only for floating layers.
+
+## Icons
+Use only glyphs from icons.json at 16 (default) or 24 (stroke 2). Decorative next to a label: `aria-hidden`. Icon-only control: `aria-label` on the control and a 24×24 target. Names describe shapes, not meanings.
+
+## Components that exist only in Figma
+Button group, Avatar, Dropdown, Textarea, Radio group, Select, Combobox, Action panel, Form layout, Sign-in form, Password reset, Data list, Table, Grid list, Feed, Description list, Stats, Calendar, Notification, Modal dialog, Drawer, Breadcrumbs, Pagination, Progress/Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Layout primitives, App shell. When building one of these in code, follow the tokens and rules above, and say that it's a new implementation and not from the bundle.
+
+Figma source: https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ · Published system: https://claude.ai/artifact/NZzaEoEvPEpBEngPCsczpq

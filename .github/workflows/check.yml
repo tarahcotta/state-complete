@@ -1,0 +1,28 @@
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Generated files are up to date
+        run: |
+          node scripts/build.mjs
+          git diff --exit-code || (echo "::error::Run 'node scripts/build.mjs' and commit the result." && exit 1)
+      - name: WCAG AA contrast for token pairs
+        run: node scripts/check-contrast.mjs
+      - name: JavaScript syntax
+        run: |
+          node --check packages/react/src/bundle.js
+          node --check plugins/figma/annotation-placer/code.js

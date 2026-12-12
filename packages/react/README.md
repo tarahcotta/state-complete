@@ -1,0 +1,22 @@
+# @state-complete/react
+
+The nine components that are live in code: Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon.
+
+For now this is a single classic script (`src/bundle.js`) that assigns `window.StateKit`, plus `src/bundle.css`. There's no build step and no npm package yet, so it drops into prototypes, HTML pages and Claude artifacts as is.
+
+```html
+<link rel="stylesheet" href="../../tokens/tokens.css">
+<link rel="stylesheet" href="src/bundle.css">
+<script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="src/bundle.js"></script>
+<script>
+  const { Button, Icon } = window.StateKit;
+  ReactDOM.createRoot(document.getElementById('app')).render(
+    React.createElement(Button, { leading: React.createElement(Icon, { name: 'plus' }) }, 'New project'));
+</script>
+```
+
+Props are documented in `src/index.d.ts`. Usage rules for each component are in [`docs/components`](../../docs/components).
+
+**Roadmap:** ES module + TypeScript source, an npm package, and the remaining 50+ components from the Figma kit (Table, Modal, Select and Combobox first).
