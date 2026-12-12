@@ -146,7 +146,8 @@
       else if (e.key === 'Home') next = 0;
       else if (e.key === 'End') next = n - 1;
       if (next === null) return;
-      e.preventDefault(); choose(next); if (refs.current[next]) refs.current[next].focus();
+      e.preventDefault(); choose(next);
+      if (refs.current[next]) { refs.current[next].focus(); refs.current[next].scrollIntoView({ block: 'nearest', inline: 'nearest' }); }
     }
     return h('div', { className: 'sk-tabs' },
       h('div', { role: 'tablist', 'aria-label': props.label, className: 'sk-tabs__list' },

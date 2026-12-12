@@ -51,6 +51,14 @@ Flat by default: surfaces separate with `border-subtle` and the canvas/surface c
 ### Focus
 Every interactive element shows `--focus-ring` on `:focus-visible`: a 2px ring with a 2px gap in the canvas color, so it stays visible against accent fills in both themes.
 
+## Responsive behavior
+- **Every Figma component is auto layout**, down to icon frames. Overlay shapes (status dots, focus rings, progress fill) are absolute children pinned or scaled inside an auto layout parent.
+- **Containers fill their parent:** fields, menus, listboxes, alerts, cards, forms, tables, toasts. Long text wraps. Single-line values (Select, Combobox) truncate with an ellipsis.
+- **Content-sized components hug:** Button, Badge, Tab, Crumb, Step, Button group, Avatar group. Don't stretch them: put them in a container that does the stretching.
+- **Real minimum widths:** Sign-in and Password reset 280 (a 320px phone minus margins), Calendar (7 columns), Table (scrolls horizontally in code), Pagination (its page list).
+- **Row patterns:** Breadcrumbs wrap to a second line, Pagination spreads across the width, Steps share it equally.
+- **In code**, every component is tested at a 320px viewport. Tabs scroll sideways inside their own list (with an inset focus ring, so scrolling can't clip it), and arrow keys scroll the focused tab into view.
+
 ## Iconography
 57 original outline glyphs (the **Icon** component in code and in Figma; SVGs in the Icons asset group). They sit on a 16px grid with a 1.5px stroke and round caps and joins, sized to match Inter at 14px. Use 16 by default and 24 (2px stroke) for empty states and page headers. Color comes from `currentColor`, so set it with `text-*` tokens. Interactive icons sit in 24×24 hit areas. Icons next to a text label are `aria-hidden`. An icon-only control needs an `aria-label` on the control. Names describe shapes (`trash`), not meanings (`delete`).
 

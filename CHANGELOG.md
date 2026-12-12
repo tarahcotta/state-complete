@@ -2,6 +2,17 @@
 
 This project follows [Semantic Versioning](https://semver.org). Token renames and removed props are breaking changes.
 
+## Unreleased
+
+### Figma
+- Every component is auto layout, including Avatar, Radio, Toggle track, progress track, icon frames and glyph frames (219 frames converted). The Toggle thumb now moves by alignment instead of x position.
+- Responsive pass, checked by resizing all 310 variants to 70% and 160%: 23 fixed children now Fill, 39 long texts wrap, Select/Combobox values truncate, Breadcrumbs wrap, Pagination spreads, Steps share the width, and progress fill scales with the track.
+- Bug: Combobox options were 2px wider than their list.
+- Minimum widths: Sign-in and Password reset 280, Calendar, Table, Pagination.
+
+### React
+- Tabs scroll horizontally on narrow screens instead of widening the page; the focus ring is inset so scrolling can't clip it; arrow keys scroll the focused tab into view.
+
 ## 0.1.0 — 2026-12-11
 
 First public release.

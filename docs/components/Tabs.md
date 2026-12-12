@@ -10,6 +10,7 @@ Switches between peer views of the same object without leaving the page.
 - Labels are short nouns. Keep them on one line: if they don't fit, you have too many tabs.
 - A `count` reports quantity, not urgency. Don't use it as a notification dot.
 - The selected tab is marked by both a color change and a 2px underline, so color isn't the only cue.
+- On narrow screens the tab list scrolls sideways; labels never wrap. Arrow keys scroll the focused tab into view.
 
 ## Accessibility (WAI-ARIA tabs pattern)
 - `role="tablist"` / `tab` / `tabpanel`, with `aria-selected`, `aria-controls` and `aria-labelledby` wired up.

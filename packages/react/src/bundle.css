@@ -124,15 +124,18 @@
 .sk-alert--danger .sk-alert__icon { color: var(--text-danger); }
 
 /* ---------- Tabs ---------- */
-.sk-tabs__list { display: flex; gap: var(--spacing-xs); border-bottom: 1px solid var(--border-subtle); }
+.sk-tabs { min-width: 0; max-width: 100%; }
+.sk-tabs__list { display: flex; gap: var(--spacing-xs); border-bottom: 1px solid var(--border-subtle); overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scroll-padding-inline: var(--spacing-lg); }
 .sk-tab {
   position: relative; display: inline-flex; align-items: center; gap: var(--spacing-sm);
   min-height: 40px; padding: 0 var(--spacing-md); border: 0; background: transparent; cursor: pointer;
   font-family: var(--font-sans); font-size: 14px; line-height: 20px; font-weight: 500; color: var(--text-secondary);
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  flex: none; white-space: nowrap;
 }
 .sk-tab:hover { color: var(--text-primary); background: var(--bg-secondary-hover); }
-.sk-tab:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+/* inset ring: the scrolling tab list would clip an outer ring */
+.sk-tab:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--border-focus); }
 .sk-tab.is-selected { color: var(--text-accent); }
 .sk-tab.is-selected::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--bg-accent); }
 .sk-tab__count { font-size: 12px; line-height: 16px; padding: 0 6px; border-radius: var(--radius-full); background: var(--bg-subtle); color: var(--text-secondary); }
