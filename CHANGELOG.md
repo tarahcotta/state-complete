@@ -4,6 +4,15 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Token sync
+- New Figma plugin **Token Sync**: compares Figma variables and text styles with `tokens.json`, exports Figma changes into it (keeping usage notes, fonts and shadows), and imports code changes into Figma with a preview. Imported colors stay aliased to matching primitives. Verified against the live kit: 32 colors × 2 themes, 8 spacing, 4 radius, 10 text styles, zero differences.
+- `scripts/diff-tokens.mjs`: readable token diff; CI writes it to the job summary on every pull request. Removed tokens are flagged as breaking.
+- `scripts/test-token-sync.mjs`: mapping tests, run in CI.
+
+### Figma
+- Cover shows current numbers (65 components · 310 variants, 57 icons, Light + Dark · WCAG 2.2 AA, 100% auto layout, 4 page examples).
+- Inventory adds Foundations and Quality cards; item labels wrap instead of pushing status pills out.
+
 ### Typography
 - Self-hosted fonts: Inter and Roboto Mono variable woff2 (latin + latin-ext) in `fonts/`, with their licenses. `tokens.css` declares `@font-face`; nothing loads from Google Fonts.
 - New styles: `heading-m` 20/28 (dialog and drawer titles), `display-s` 32/40 (display below 640px, applied automatically), `mono-s` 12/16 Roboto Mono (IDs, keys, shortcuts).

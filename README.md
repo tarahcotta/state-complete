@@ -11,7 +11,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
-| **Figma plugin** | [`plugins/figma/annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design |
+| **Figma plugins** | [`annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design · [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` |
 | **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [Changelog](CHANGELOG.md) |
 
 ## Use the tokens
@@ -50,7 +50,7 @@ Figma desktop app → **Plugins → Development → Import plugin from manifest�
 
 Run `node scripts/build.mjs` after editing, then `node scripts/check-contrast.mjs`. CI runs both and fails if a generated file is out of date or a token pair drops below AA.
 
-Figma variables are updated by hand from `tokens.json` for now. Automating that sync is on the roadmap.
+Figma and `tokens.json` stay in step through the [Token Sync plugin](plugins/figma/token-sync): export after a design change, import after a code change. Every pull request that touches tokens gets a table of the changes in its CI summary.
 
 ## Principles
 

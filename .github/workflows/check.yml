@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -22,7 +24,15 @@ jobs:
           git diff --exit-code || (echo "::error::Run 'node scripts/build.mjs' and commit the result." && exit 1)
       - name: WCAG AA contrast for token pairs
         run: node scripts/check-contrast.mjs
+      - name: Token Sync mapping tests
+        run: node scripts/test-token-sync.mjs
+      - name: Token changes in this pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/diff-tokens.mjs >> "$GITHUB_STEP_SUMMARY"
       - name: JavaScript syntax
         run: |
           node --check packages/react/src/bundle.js
           node --check plugins/figma/annotation-placer/code.js
+          node --check plugins/figma/token-sync/code.js
