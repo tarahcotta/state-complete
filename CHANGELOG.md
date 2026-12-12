@@ -8,6 +8,8 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - New Figma plugin **Token Sync**: compares Figma variables and text styles with `tokens.json`, exports Figma changes into it (keeping usage notes, fonts and shadows), and imports code changes into Figma with a preview. Imported colors stay aliased to matching primitives. Verified against the live kit: 32 colors × 2 themes, 8 spacing, 4 radius, 10 text styles, zero differences.
 - `scripts/diff-tokens.mjs`: readable token diff; CI writes it to the job summary on every pull request. Removed tokens are flagged as breaking.
 - `scripts/test-token-sync.mjs`: mapping tests, run in CI.
+- Pull request template with a token-sync, contrast, states, 320px/Dark and changelog checklist.
+- Figma How to use page: “Keep code in sync” section (export after design changes, import after merges, compare before releases).
 
 ### Figma
 - Cover shows current numbers (65 components · 310 variants, 57 icons, Light + Dark · WCAG 2.2 AA, 100% auto layout, 4 page examples).
