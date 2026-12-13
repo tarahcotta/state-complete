@@ -11,7 +11,7 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - Pull request template: the single contrast and target checkboxes are replaced by a WCAG 2.2 AA section (baseline checks, per-component rules, and keeping the JSON and Figma in step).
 - Figma: new **WCAG 2.2 AA** page after Inventory, and a “Passes WCAG 2.2 AA when” section on every component page (in the state matrix, or as a card on pages without one).
 - One source for the rules: the Figma sections are generated from the JSON. **Token Sync** gains **Compare criteria** and **Rebuild changed sections**, using `wcag-core.js`, which the build and CI share. The plugin carries the JSON from its last build.
-- CI: `scripts/test-wcag-sync.mjs` tests the compare logic; `scripts/check-figma-wcag.mjs` reads the live Figma file and reports drift in the job summary when a `FIGMA_TOKEN` secret is set (skipped otherwise).
+- CI: `scripts/test-wcag-sync.mjs` tests the compare logic; `scripts/check-figma-wcag.mjs` reads the live Figma file when a `FIGMA_TOKEN` secret is set (skipped otherwise). When Figma differs it warns on pull requests, warns once on the push to `main` that changed the JSON, and fails any other push to `main`; the job summary says which case applied and why.
 - First run against the live file: all 39 component sections matched; the reference page had 24 hand-written differences and was rebuilt from the JSON.
 
 ### Calendar

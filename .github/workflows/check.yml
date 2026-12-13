@@ -28,10 +28,23 @@ jobs:
         run: node scripts/test-token-sync.mjs
       - name: WCAG sync tests
         run: node scripts/test-wcag-sync.mjs
+      # Pull requests: warn only (Figma is rebuilt after merge, so a rule change is expected to differ).
+      # Pushes to main: fail, unless this push changed the JSON; then warn once and fail on the next push.
       - name: WCAG criteria in Figma match a11y/wcag-2.2-aa.json
         env:
           FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
-        run: node scripts/check-figma-wcag.mjs
+          BEFORE: ${{ github.event.before }}
+        run: |
+          WCAG_JSON_CHANGED=false
+          if [ "${{ github.event_name }}" = "push" ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "$BEFORE" 2>/dev/null; then
+              WCAG_JSON_CHANGED=true   # first push or unknown history: give the benefit of the doubt once
+            elif git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -qx 'a11y/wcag-2.2-aa.json'; then
+              WCAG_JSON_CHANGED=true
+            fi
+          fi
+          export WCAG_JSON_CHANGED
+          node scripts/check-figma-wcag.mjs --event "${{ github.event_name }}"
       - name: Token changes in this pull request
         if: github.event_name == 'pull_request'
         env:

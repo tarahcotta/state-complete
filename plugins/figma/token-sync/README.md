@@ -24,7 +24,12 @@ The accessibility rules live in one place: `a11y/wcag-2.2-aa.json`. The Figma fi
 | You changed… | Do this |
 |---|---|
 | **A rule, a criterion or a baseline** | Edit `a11y/wcag-2.2-aa.json` → `node scripts/build.mjs` (validates it, regenerates `docs/wcag-2.2-aa.md` and this plugin) → open a pull request. After merging: pull, build, then in Figma run the plugin → **Compare criteria** → **Rebuild changed sections**. |
-| **Nothing, but you want to check** | **Compare criteria** lists every difference. CI does the same against the live file when the repository has a `FIGMA_TOKEN` secret, and reports drift in the job summary. |
+| **Nothing, but you want to check** | **Compare criteria** lists every difference. CI does the same against the live file when the repository has a `FIGMA_TOKEN` secret. |
+
+**What CI does when Figma differs** (the job summary always says which case applied and why):
+- **Pull request:** warns, never fails. Figma is rebuilt after merging, so a pull request that changes a rule is expected to differ until then.
+- **Push to `main` that changed the JSON:** warns once. The rule change has only just reached `main`, so Figma can't have been rebuilt yet.
+- **Any other push to `main`:** fails. The difference isn't a rule change waiting to be applied: a section was edited by hand in Figma, or an earlier rule change was never rebuilt. `main` stays red until Figma matches.
 
 The plugin carries the JSON from its last build, so it always applies the version you pulled. Rebuilding replaces only sections that differ, keeps their position, and uses the kit's text styles and color variables.
 
