@@ -26,6 +26,12 @@ jobs:
         run: node scripts/check-contrast.mjs
       - name: Token Sync mapping tests
         run: node scripts/test-token-sync.mjs
+      - name: WCAG sync tests
+        run: node scripts/test-wcag-sync.mjs
+      - name: WCAG criteria in Figma match a11y/wcag-2.2-aa.json
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        run: node scripts/check-figma-wcag.mjs
       - name: Token changes in this pull request
         if: github.event_name == 'pull_request'
         env:
@@ -36,3 +42,4 @@ jobs:
           node --check packages/react/src/bundle.js
           node --check plugins/figma/annotation-placer/code.js
           node --check plugins/figma/token-sync/code.js
+          node --check plugins/figma/token-sync/wcag-core.js

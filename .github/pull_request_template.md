@@ -18,7 +18,7 @@
 - [ ] No component behavior changed, **or** each changed component passes, checked in code in Light and Dark:
   - [ ] Its baseline: contrast (`node scripts/check-contrast.mjs`), non-color cues, 200% zoom, 320px wide, text spacing; for interactive components also keyboard only, visible focus, 24×24 targets, nothing happens on focus alone, and name/role/state with a screen reader
   - [ ] Every rule listed for it under **By component**
-- [ ] New component or new behavior: its rules are added to `a11y/wcag-2.2-aa.json` and to the “Passes WCAG 2.2 AA when” section in Figma, then `node scripts/build.mjs` is run
+- [ ] New component or new behavior: its rules are added to `a11y/wcag-2.2-aa.json` (never edited in Figma) and `node scripts/build.mjs` is run. After merging, Figma is updated with **Token Sync → Compare criteria → Rebuild changed sections**
 
 **Release notes**
 - [ ] `CHANGELOG.md` has an entry under **Unreleased**

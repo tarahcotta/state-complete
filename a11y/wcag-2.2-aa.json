@@ -1,5 +1,5 @@
 {
-  "$comment": "Source of truth for the kit's WCAG 2.2 AA pass criteria. scripts/build.mjs generates docs/wcag-2.2-aa.md and the Claude plugin reference from this file. Keep it in step with the WCAG 2.2 AA page and the 'Passes WCAG 2.2 AA when' sections in Figma.",
+  "$comment": "Source of truth for the kit's WCAG 2.2 AA pass criteria. scripts/build.mjs generates docs/wcag-2.2-aa.md and the Claude plugin reference from this file. The Figma WCAG 2.2 AA page and 'Passes WCAG 2.2 AA when' sections are generated from it by the Token Sync plugin (Compare criteria → Rebuild changed sections); never edit them by hand.",
   "standard": "WCAG 2.2, W3C Recommendation (5 October 2023, updated 12 December 2024). Levels A and AA, component-level criteria only.",
   "passes": [
     "Every criterion that applies to the component passes: its baseline plus the extra criteria listed for it.",

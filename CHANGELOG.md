@@ -10,6 +10,9 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - Claude plugin: the design system skill ships `references/wcag-2.2-aa.md` and a rule to report each criterion as passes, fails or not testable; `/state-audit` names the criterion for P1 findings; `/a11y-annotate` reuses the component rules.
 - Pull request template: the single contrast and target checkboxes are replaced by a WCAG 2.2 AA section (baseline checks, per-component rules, and keeping the JSON and Figma in step).
 - Figma: new **WCAG 2.2 AA** page after Inventory, and a “Passes WCAG 2.2 AA when” section on every component page (in the state matrix, or as a card on pages without one).
+- One source for the rules: the Figma sections are generated from the JSON. **Token Sync** gains **Compare criteria** and **Rebuild changed sections**, using `wcag-core.js`, which the build and CI share. The plugin carries the JSON from its last build.
+- CI: `scripts/test-wcag-sync.mjs` tests the compare logic; `scripts/check-figma-wcag.mjs` reads the live Figma file and reports drift in the job summary when a `FIGMA_TOKEN` secret is set (skipped otherwise).
+- First run against the live file: all 39 component sections matched; the reference page had 24 hand-written differences and was rebuilt from the JSON.
 
 ### Calendar
 - Figma: date-range steps as a new `Step` property (Start picked, Preview, Start reset, End missing, Complete) and three day states (Range start, Range end, Range preview). A click earlier than the start becomes the new start and the summary says so; Continue stays enabled and End missing explains what's needed. Variant count is now 317.

@@ -56,6 +56,16 @@
     <p class="hint" id="applyHelp" style="margin:6px 0 0">Preview first. Nothing is deleted; colors that match a palette swatch stay linked to it.</p>
   </fieldset>
 
+  <fieldset>
+    <legend>WCAG 2.2 AA criteria → update Figma</legend>
+    <p class="hint" id="wcagInfo" style="margin:0 0 8px">Uses <code>a11y/wcag-2.2-aa.json</code> as of the last build of this plugin. Pull the repo and run <code>node scripts/build.mjs</code> first.</p>
+    <div class="row" style="margin:0">
+      <button id="wcagCompare">Compare criteria</button>
+      <button class="danger" id="wcagApply" aria-disabled="true" aria-describedby="wcagHelp">Rebuild changed sections</button>
+    </div>
+    <p class="hint" id="wcagHelp" style="margin:6px 0 0">Compare first. Only sections that differ from the JSON are rebuilt: the WCAG 2.2 AA page and each component's “Passes WCAG 2.2 AA when” section. Edit the rules in the JSON, not in Figma.</p>
+  </fieldset>
+
   <div id="status" role="status" aria-live="polite"></div>
   <div id="results" tabindex="0" aria-label="Results"></div>
 </main>
@@ -95,10 +105,31 @@
     status('Applying…'); send('apply-import');
   });
 
+  let wcagCompared = false;
+  const WLABEL = { changed: 'Changed', missing: 'Missing in Figma', extra: 'Only in Figma', 'no-page': 'No page' };
+  function wcagTable(changes) {
+    if (!changes.length) return '<p>Figma matches wcag-2.2-aa.json.</p>';
+    const rows = changes.slice(0, 200).map(c => `<tr><td class="kind">${WLABEL[c.kind] || c.kind}</td><td>${esc(c.where)} · ${esc(c.field)}</td><td>${esc(c.have ?? '—')}</td><td>${esc(c.want ?? '—')}</td></tr>`).join('');
+    return `<table><caption class="sr">Differences between Figma and the WCAG criteria</caption><thead><tr><th scope="col">Status</th><th scope="col">Where</th><th scope="col">Figma</th><th scope="col">JSON</th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+  $('wcagCompare').addEventListener('click', () => { status('Comparing criteria…'); parent.postMessage({ pluginMessage: { type: 'wcag-compare' } }, '*'); });
+  $('wcagApply').addEventListener('click', () => {
+    if (!wcagCompared) { status('Compare the criteria first, so you can see which sections will be rebuilt.', 'error'); $('wcagCompare').focus(); return; }
+    status('Rebuilding…'); parent.postMessage({ pluginMessage: { type: 'wcag-apply' } }, '*');
+  });
+
   window.onmessage = e => {
     const m = e.data.pluginMessage; if (!m) return;
     if (m.type === 'restore' && m.json) $('json').value = m.json;
     if (m.type === 'error') status(m.message, 'error');
+    if (m.type === 'restore' && m.wcag) $('wcagInfo').innerHTML = `Uses <code>a11y/wcag-2.2-aa.json</code> as of the last build of this plugin (${m.wcag.criteria} criteria, ${m.wcag.components} components). Pull the repo and run <code>node scripts/build.mjs</code> first.`;
+    if (m.type === 'wcag-diff') {
+      wcagCompared = m.changes.length > 0; $('wcagApply').setAttribute('aria-disabled', wcagCompared ? 'false' : 'true');
+      const n = new Set(m.changes.map(c => c.where)).size;
+      status(m.changes.length ? `${m.changes.length} difference${m.changes.length === 1 ? '' : 's'} in ${n} section${n === 1 ? '' : 's'}.` : 'Figma matches the WCAG criteria.', m.changes.length ? '' : 'ok');
+      $('results').innerHTML = wcagTable(m.changes);
+    }
+    if (m.type === 'wcag-applied') { wcagCompared = false; $('wcagApply').setAttribute('aria-disabled', 'true'); status(`${m.log.length} section${m.log.length === 1 ? '' : 's'} rebuilt. Undo with ⌘Z if needed.`, 'ok'); $('results').innerHTML = '<ul class="log">' + m.log.map(l => `<li>${esc(l)}</li>`).join('') + '</ul>'; }
     if (m.type === 'diff') {
       status(m.changes.length ? `${m.changes.length} difference${m.changes.length === 1 ? '' : 's'}.` : `In sync: ${m.counts.colors} colors (${m.counts.themes}), ${m.counts.spacing} spacing, ${m.counts.radius} radius, ${m.counts.styles} text styles.`, m.changes.length ? '' : 'ok');
       $('results').innerHTML = table(m.changes);

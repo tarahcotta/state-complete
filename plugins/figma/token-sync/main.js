@@ -1,5 +1,5 @@
 // Token Sync — plugin entry. code.js = sync-core.js + this file (built by scripts/build.mjs).
-figma.showUI(__html__, { width: 440, height: 620, themeColors: true, title: 'Token Sync' });
+figma.showUI(__html__, { width: 460, height: 760, themeColors: true, title: 'Token Sync' });
 
 function parse(json) {
   if (!json || !json.trim()) throw new Error('Paste or choose your tokens.json first.');
@@ -9,7 +9,7 @@ function counts(snap) { return { colors: Object.keys(snap.colors).length, themes
 
 (async () => {
   const saved = await figma.clientStorage.getAsync('tokens.json');
-  figma.ui.postMessage({ type: 'restore', json: saved || '' });
+  figma.ui.postMessage({ type: 'restore', json: saved || '', wcag: { criteria: WCAG_JSON.criteria.length, components: Object.keys(WCAG_JSON.components).length } });
 })();
 
 figma.ui.onmessage = async msg => {
@@ -29,6 +29,12 @@ figma.ui.onmessage = async msg => {
       const tokens = parse(msg.json); const snap = await readFigma(figma);
       const log = await applyToFigma(figma, tokens, snap, { dryRun: false });
       figma.ui.postMessage({ type: 'imported', log });
+    } else if (msg.type === 'wcag-compare') {
+      const r = await wcagApply(figma, WCAG_JSON, { dryRun: true });
+      figma.ui.postMessage({ type: 'wcag-diff', changes: r.changes, log: r.log });
+    } else if (msg.type === 'wcag-apply') {
+      const r = await wcagApply(figma, WCAG_JSON, { dryRun: false });
+      figma.ui.postMessage({ type: 'wcag-applied', log: r.log });
     }
   } catch (e) {
     figma.ui.postMessage({ type: 'error', message: e && e.message ? e.message : String(e) });
