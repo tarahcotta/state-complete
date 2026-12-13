@@ -4,6 +4,16 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Accessibility: WCAG 2.2 AA pass criteria
+- New source `a11y/wcag-2.2-aa.json`: two baselines (every component; every interactive component), 33 Level A and AA criteria a component can pass or fail on its own, and the extra rules for each of the 39 component pages. The build validates it (unknown criterion, unknown baseline or empty rule fails) and generates `docs/wcag-2.2-aa.md`.
+- Brand book: the accessibility section now defines when a component passes and links to the criteria.
+- Claude plugin: the design system skill ships `references/wcag-2.2-aa.md` and a rule to report each criterion as passes, fails or not testable; `/state-audit` names the criterion for P1 findings; `/a11y-annotate` reuses the component rules.
+- Pull request template: the single contrast and target checkboxes are replaced by a WCAG 2.2 AA section (baseline checks, per-component rules, and keeping the JSON and Figma in step).
+- Figma: new **WCAG 2.2 AA** page after Inventory, and a “Passes WCAG 2.2 AA when” section on every component page (in the state matrix, or as a card on pages without one).
+
+### Calendar
+- Figma: date-range steps as a new `Step` property (Start picked, Preview, Start reset, End missing, Complete) and three day states (Range start, Range end, Range preview). A click earlier than the start becomes the new start and the summary says so; Continue stays enabled and End missing explains what's needed. Variant count is now 317.
+
 ### Token sync
 - New Figma plugin **Token Sync**: compares Figma variables and text styles with `tokens.json`, exports Figma changes into it (keeping usage notes, fonts and shadows), and imports code changes into Figma with a preview. Imported colors stay aliased to matching primitives. Verified against the live kit: 32 colors × 2 themes, 8 spacing, 4 radius, 10 text styles, zero differences.
 - `scripts/diff-tokens.mjs`: readable token diff; CI writes it to the job summary on every pull request. Removed tokens are flagged as breaking.

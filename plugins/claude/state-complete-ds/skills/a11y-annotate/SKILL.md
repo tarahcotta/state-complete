@@ -18,6 +18,8 @@ Figma link: use the Figma connector for structure and a screenshot. Screenshot o
 4. **Name · role · state:** only where HTML doesn't already say it. That covers icon-only controls, custom widgets, changing states (aria-expanded / selected / checked / pressed / current / invalid / busy), and names that differ from the visible label (keep the visible text inside the name, WCAG 2.5.3).
 5. **Media and change:** alt text (informative, decorative `alt=""`, complex with a long description), live regions (`role="status"` polite vs `role="alert"`, region present before the message), and motion (duration, the `prefers-reduced-motion` behavior, no more than 3 flashes per second).
 
+When the screen uses State-Complete components, take each component's names, roles, states and key patterns from its section in the design system skill's `references/wcag-2.2-aa.md`, and cite the same criterion numbers on the card. Annotate only where the screen adds something the component rule doesn't already cover.
+
 Skip what needs no annotation: text buttons, plain descriptive links, native inputs with a visible label, and focus order that simply follows reading order (one card says so).
 
 ## 3. Output

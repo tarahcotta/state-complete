@@ -37,6 +37,8 @@ Then a table:
 
 Priority: **P1** blocks a task or fails WCAG AA · **P2** the user gets confused or loses work · **P3** polish.
 
+For a P1 accessibility finding, name the WCAG 2.2 criterion (for example "1.4.11 Non-text Contrast") and use the pass rule for that component from the design system skill's `references/wcag-2.2-aa.md`. A missing state that breaks one of the component's listed rules is P1 (for example a Calendar day state with only a color change breaks 1.4.1).
+
 Then list the states that exist and are correct, in one line each, so the audit can be trusted.
 
 Don't praise. Don't invent states the subject can't reach (a static label has no hover).

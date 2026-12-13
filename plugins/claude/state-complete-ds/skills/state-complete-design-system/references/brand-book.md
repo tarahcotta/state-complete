@@ -81,12 +81,17 @@ Every interactive element shows `--focus-ring` on `:focus-visible`: a 2px ring w
 57 original outline glyphs (the **Icon** component in code and in Figma; SVGs in the Icons asset group). They sit on a 16px grid with a 1.5px stroke and round caps and joins, sized to match Inter at 14px. Use 16 by default and 24 (2px stroke) for empty states and page headers. Color comes from `currentColor`, so set it with `text-*` tokens. Interactive icons sit in 24×24 hit areas. Icons next to a text label are `aria-hidden`. An icon-only control needs an `aria-label` on the control. Names describe shapes (`trash`), not meanings (`delete`).
 
 ## Accessibility baseline (WCAG 2.2 AA)
+A component passes WCAG 2.2 AA when every criterion that applies to it passes, in Light and Dark, at 320px wide and at 200% zoom, checked in code. What applies is its baseline plus the rules listed for that component in [`wcag-2.2-aa.md`](wcag-2.2-aa.md), which is the same text as the Figma file's WCAG 2.2 AA page and each component's “Passes WCAG 2.2 AA when” section.
+- **Every component:** 1.4.1 Use of Color · 1.4.3 Contrast · 1.4.4 Resize Text · 1.4.10 Reflow · 1.4.12 Text Spacing.
+- **Every interactive component adds:** 1.4.11 Non-text Contrast · 2.1.1 Keyboard · 2.4.7 Focus Visible · 2.5.8 Target Size · 3.2.1 On Focus · 4.1.2 Name, Role, Value.
+
+What the kit already shows:
 - **Contrast:** 4,340 text layers in the Figma file were checked against the backgrounds they actually sit on, in both themes: 0 failures. The token-pair audit (76 pairs) also passes. Control boundaries and focus rings meet 3:1.
 - **Targets:** 24×24 minimum. Close buttons on Alert, Notification, Modal and Drawer use a 24px hit area around a 16px icon.
 - **Disabled buttons:** prefer enabled buttons that validate on click and move focus to the first error. When a button must be unavailable, use `aria-disabled` (still focusable and announced), not the `disabled` attribute.
 - **Live regions:** a danger alert uses `role="alert"`; info, success and warning use `role="status"`. Toasts are polite.
 - **Motion:** spinners slow down and toggles stop animating under `prefers-reduced-motion`.
-- **Not covered by design files:** keyboard order across a whole page, accessible names for your own content, reflow at 320px (1.4.10) and text spacing (1.4.12). Test them in code.
+- **Not proven by design files:** keyboard behavior, screen reader output, reflow at 320px (1.4.10), zoom (1.4.4) and text spacing (1.4.12). Each criterion in `wcag-2.2-aa.md` has a test; run them in code. Page-level criteria (page title, language, captions, consistent help) are the product's job, not the kit's.
 
 ## Slots
 The Figma components use native slots (Button Leading/Trailing, Text field Leading/Trailing, Data list Items, Card Body, Alert Actions and others). In code, a slot is a prop that takes React nodes: `leading`, `trailing`, `actions`, `footer`, or `children`. Put kit components or your own content in them, the same way you'd drop instances into a Figma slot.

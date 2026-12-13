@@ -12,7 +12,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
 | **Figma plugins** | [`annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design · [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` |
-| **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [Changelog](CHANGELOG.md) |
+| **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [WCAG 2.2 AA criteria](docs/wcag-2.2-aa.md) · [Changelog](CHANGELOG.md) |
 
 ## Use the tokens
 

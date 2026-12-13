@@ -14,6 +14,7 @@ Apply this system to any UI work. Every component ships every state it can be in
 - `references/bundle.js` + `references/bundle.css`: a working React 18 implementation on `window.StateKit` (no build step). Reuse it in HTML artifacts and prototypes instead of rewriting components. Load React 18 UMD from jsDelivr first.
 - `references/icons.json`: 57 outline glyphs (16×16 viewBox, 1.5 stroke, `currentColor`), keyed by name.
 - `references/brand-book.md`: principles, content rules, the full color-role table, the slots model, and how to re-theme.
+- `references/wcag-2.2-aa.md`: when a component passes WCAG 2.2 AA. Two baselines, 33 component-level criteria (pass rule + how to test), and the extra rules for each of the 39 components. Read the section for every component you build or review.
 
 ## Non-negotiables
 1. **Tokens only.** Use `--bg-*`, `--text-*`, `--border-*`, `--spacing-*`, `--radius-*`, `--focus-ring`. Never use raw hex in component code. Emit the tokens as CSS custom properties for `:root, [data-theme="light"]` and `[data-theme="dark"]`, taken from tokens.json.
@@ -23,6 +24,7 @@ Apply this system to any UI work. Every component ships every state it can be in
 5. **`text-on-accent` flips to dark ink in Dark** because the accent turns light. Never hard-code white on accent.
 6. **One primary action per view.** Danger fill only for destructive actions. Status always pairs color with words or an icon.
 7. **Focus:** `box-shadow: var(--focus-ring)` on `:focus-visible` for every interactive element.
+8. **Pass WCAG 2.2 AA, component by component.** A component passes when its baseline (every component: 1.4.1, 1.4.3, 1.4.4, 1.4.10, 1.4.12; interactive adds 1.4.11, 2.1.1, 2.4.7, 2.5.8, 3.2.1, 4.1.2) and the rules listed for it in `references/wcag-2.2-aa.md` all pass, in Light and Dark, at 320px and at 200% zoom. When you build a component, meet each rule. When you review one, report each criterion as passes, fails or not testable here. Never claim a pass you could only check in code (keyboard, screen reader, zoom) from a design file or screenshot.
 
 ## Writing rules
 - Buttons: verb + object ("Save changes", "Send invite"). Never "OK" or "Submit".

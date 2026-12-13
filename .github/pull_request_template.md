@@ -11,11 +11,14 @@
   - [ ] Renamed or removed tokens are listed below, and the version bump is **major**
 - [ ] I ran `node scripts/build.mjs` and committed the generated files
 
-**Quality**
-- [ ] `node scripts/check-contrast.mjs` passes (WCAG AA, Light and Dark)
+**States**
 - [ ] New or changed components cover every state (default, hover, pressed, focus, disabled, loading; plus empty, error, partial and success for data)
-- [ ] Checked at 320px wide and in Dark mode
-- [ ] Interactive targets are at least 24×24, and focus is visible
+
+**WCAG 2.2 AA** (rules and tests: [`docs/wcag-2.2-aa.md`](../docs/wcag-2.2-aa.md))
+- [ ] No component behavior changed, **or** each changed component passes, checked in code in Light and Dark:
+  - [ ] Its baseline: contrast (`node scripts/check-contrast.mjs`), non-color cues, 200% zoom, 320px wide, text spacing; for interactive components also keyboard only, visible focus, 24×24 targets, nothing happens on focus alone, and name/role/state with a screen reader
+  - [ ] Every rule listed for it under **By component**
+- [ ] New component or new behavior: its rules are added to `a11y/wcag-2.2-aa.json` and to the “Passes WCAG 2.2 AA when” section in Figma, then `node scripts/build.mjs` is run
 
 **Release notes**
 - [ ] `CHANGELOG.md` has an entry under **Unreleased**
