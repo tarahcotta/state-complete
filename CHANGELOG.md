@@ -14,8 +14,8 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - New components: **Select** (native), **Combobox** (WAI-ARIA 1.2, filtering, announced result count), **Modal** (native `<dialog>`, focus wraps and returns, scroll lock) and **Table** (sorting with `aria-sort` and an announcement, selection with a mixed select-all, loading and empty states, and the Scroll and Stacked narrow layouts chosen by container width). Types in `index.d.ts`, docs in `docs/components/`.
 - Button, TextField, Checkbox, Toggle and Tabs use the size tokens. **Changed:** at md, Button and TextField are now 40px (were 36) and Tab is 44px (was 40), matching Figma. Check fixed-height layouts around them.
 - `packages/react/test/`: browser tests in Chrome for sizes, keyboard and focus behavior, both Table layouts, and axe-core WCAG 2.2 AA in Light and Dark. Run in CI.
-
 - Tabs scroll horizontally on narrow screens instead of widening the page; the focus ring is inset so scrolling can't clip it; arrow keys scroll the focused tab into view.
+
 ### Accessibility: WCAG 2.2 AA pass criteria
 - New source `a11y/wcag-2.2-aa.json`: two baselines (every component; every interactive component), 33 Level A and AA criteria a component can pass or fail on its own, and the extra rules for each of the 39 component pages. The build validates it (unknown criterion, unknown baseline or empty rule fails) and generates `docs/wcag-2.2-aa.md`.
 - Brand book: the accessibility section now defines when a component passes and links to the criteria.
@@ -41,14 +41,14 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - Figma How to use page: “Keep code in sync” section (export after design changes, import after merges, compare before releases).
 
 ### Figma
-- Cover shows current numbers (65 components · 310 variants, 57 icons, Light + Dark · WCAG 2.2 AA, 100% auto layout, 4 page examples).
+- Cover shows current numbers (65 components · 319 variants, 57 icons, Light + Dark · WCAG 2.2 AA, 100% auto layout, 4 page examples).
 - Inventory adds Foundations and Quality cards; item labels wrap instead of pushing status pills out.
-
 - Every component is auto layout, including Avatar, Radio, Toggle track, progress track, icon frames and glyph frames (219 frames converted). The Toggle thumb now moves by alignment instead of x position.
 - Responsive pass, checked by resizing all 310 variants to 70% and 160%: 23 fixed children now Fill, 39 long texts wrap, Select/Combobox values truncate, Breadcrumbs wrap, Pagination spreads, Steps share the width, and progress fill scales with the track.
 - Bug: Combobox options were 2px wider than their list.
 - Minimum widths: Sign-in and Password reset 280, Calendar, Table, Pagination.
 - Bug: the Button group focus ring was cut off on the right, because the next item (overlapping by 1px so borders merge) painted over it. The ring is now inset: 2px focus color inside the border plus a 1px gap, so neighbors can't cover it in any order.
+
 ### Typography
 - Self-hosted fonts: Inter and Roboto Mono variable woff2 (latin + latin-ext) in `fonts/`, with their licenses. `tokens.css` declares `@font-face`; nothing loads from Google Fonts.
 - New styles: `heading-m` 20/28 (dialog and drawer titles), `display-s` 32/40 (display below 640px, applied automatically), `mono-s` 12/16 Roboto Mono (IDs, keys, shortcuts).
