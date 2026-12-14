@@ -24,4 +24,4 @@ Props are documented in `src/index.d.ts`. Usage rules for each component are in 
 ## Code Connect
 `code-connect/*.figma.tsx` maps each Figma component to its React component, so Dev Mode can show real usage instead of generated CSS. Edit a mapping when you rename a prop here or a property in Figma; CI fails if a mapping points at a Figma property or option that no longer exists.
 
-Publishing needs a Figma Organization or Enterprise plan. When the kit's file is on one, set the repository variable `CODE_CONNECT_PUBLISH` to `true` (Settings → Secrets and variables → Actions → Variables) and make sure the `FIGMA_TOKEN` secret has the Code Connect write scope. Every push to `main` then publishes.
+Publishing needs a Figma Organization or Enterprise plan. Working from a Community copy of the kit? Follow [Using the Figma kit from Community](../../README.md#using-the-figma-kit-from-community) in the main README. When the kit's file is on one, set the repository variable `CODE_CONNECT_PUBLISH` to `true` (Settings → Secrets and variables → Actions → Variables) and make sure the `FIGMA_TOKEN` secret has the Code Connect write scope. Every push to `main` then publishes.

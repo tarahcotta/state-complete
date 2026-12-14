@@ -7,12 +7,35 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Figma kit** | [State-Complete Components Kit](https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ): 60+ component sets, state matrices with guidance, 4 page examples, 57 icons |
 | **Figma a11y kit** | [A11y Annotations Kit](https://www.figma.com/design/tf3dtFoN32NlpTlZRlAnV8): pins, spec cards, heading tags and landmark regions |
 | **Tokens** | [`tokens/tokens.json`](tokens/tokens.json) → [`tokens/tokens.css`](tokens/tokens.css) |
-| **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon |
+| **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal, Table, ButtonGroup |
+| **Code Connect** | [`packages/react/code-connect`](packages/react/code-connect): Figma → React mappings for Dev Mode (Figma Organization and Enterprise plans) |
 | **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
 | **Figma plugins** | [`annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design · [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` |
 | **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [WCAG 2.2 AA criteria](docs/wcag-2.2-aa.md) · [Changelog](CHANGELOG.md) |
+
+## Using the Figma kit from Community
+
+You duplicated the kit and want to use it with code. Everything below works from your copy.
+
+1. **Tokens (any plan).** Copy [`tokens/tokens.css`](tokens/tokens.css) and the [`fonts`](fonts) folder into your project. Pick variables by role, set `data-theme` for Light or Dark and `data-size` for sm, lg or touch. Your copy's variables already match.
+2. **React (any plan).** Load React 18, then `tokens.css`, [`packages/react/src/bundle.css`](packages/react/src/bundle.css) and [`bundle.js`](packages/react/src/bundle.js). Components are on `window.StateKit`; types are in [`index.d.ts`](packages/react/src/index.d.ts). Each component's rules are in [`docs/components`](docs/components).
+3. **Your own colors (any plan).** Edit the variables in your copy, export with the [Token Sync plugin](plugins/figma/token-sync), and rebuild with `node scripts/build.mjs`. CI checks contrast.
+4. **Code Connect (Organization or Enterprise plan only).** Figma only publishes Code Connect from files on those plans. On Professional or Starter, Dev Mode shows each component's description instead: a React example, how Figma properties map to props, and a link to the doc. On Organization or Enterprise:
+   1. Fork this repo.
+   2. In [`packages/react/figma.config.json`](packages/react/figma.config.json), set `"<KIT>"` to your copy's URL (Share → Copy link, then delete everything after the file name).
+   3. Create a Figma personal access token with **File content: read** and **Code Connect: write**.
+   4. Check, then publish:
+      ```
+      npm i --no-save --prefix packages/react @figma/code-connect@1
+      FIGMA_TOKEN=<your token> node scripts/check-code-connect.mjs
+      cd packages/react && FIGMA_ACCESS_TOKEN=<your token> npx figma connect publish
+      ```
+      The check confirms every Figma property the mappings use exists in your copy and names any that don't. Fix those first, or publish shows wrong code.
+   5. To publish from CI instead, add the token as the `FIGMA_TOKEN` secret and set the repository variable `CODE_CONNECT_PUBLISH` to `true`.
+
+Your copy doesn't get updates from the original. New versions are listed in [Releases](https://github.com/tarahcotta/state-complete/releases) and the [changelog](CHANGELOG.md). Bugs and missing states: [open an issue](https://github.com/tarahcotta/state-complete/issues).
 
 ## Use the tokens
 

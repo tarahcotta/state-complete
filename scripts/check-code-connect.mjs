@@ -30,7 +30,10 @@ for (const m of parsed) {
 }
 
 if (!process.env.FIGMA_TOKEN) { console.log('FIGMA_TOKEN not set: skipped the check against the live Figma file.'); process.exit(0); }
-const KEY = 'YljESe4JWBm9RjhHxKZGHQ';
+// The Figma file comes from figma.config.json (the <KIT> URL), the one setting someone with their own copy changes.
+const cfg = JSON.parse(readFileSync(join(dir, 'figma.config.json'), 'utf8')).codeConnect;
+const KEY = ((cfg.documentUrlSubstitutions || {})['<KIT>'] || '').match(/\/(?:design|file)\/([0-9a-zA-Z]+)/)?.[1];
+if (!KEY) { console.error('figma.config.json: set documentUrlSubstitutions["<KIT>"] to your Figma file URL'); process.exit(1); }
 const r = await fetch(`https://api.figma.com/v1/files/${KEY}/nodes?ids=${encodeURIComponent(Object.keys(need).join(','))}&depth=1`, { headers: { 'X-Figma-Token': process.env.FIGMA_TOKEN } });
 if (!r.ok) { console.error(`Figma API ${r.status}`); process.exit(1); }
 const { nodes } = await r.json();
@@ -38,7 +41,7 @@ const problems = [];
 let checked = 0;
 for (const [id, props] of Object.entries(need)) {
   const doc = nodes[id] && nodes[id].document;
-  if (!doc) { problems.push(`${id}: node not found in Figma`); continue; }
+  if (!doc) { problems.push(`${id}: node not found in file ${KEY}. If this is your own copy, its components may have new node IDs: copy each component's link in Figma and update its URL in the mapping.`); continue; }
   const defs = {};
   for (const [k, v] of Object.entries(doc.componentPropertyDefinitions || {})) defs[k.split('#')[0]] = v;
   for (const [p, opts] of Object.entries(props)) {
