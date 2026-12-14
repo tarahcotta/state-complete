@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"StateKit","components":[{"name":"Button"},{"name":"TextField"},{"name":"Checkbox"},{"name":"Toggle"},{"name":"Badge"},{"name":"Alert"},{"name":"Tabs"},{"name":"Card"},{"name":"Icon"}]} */
+/* @ds-bundle: {"format":4,"namespace":"StateKit","components":[{"name":"Button"},{"name":"TextField"},{"name":"Checkbox"},{"name":"Toggle"},{"name":"Badge"},{"name":"Alert"},{"name":"Tabs"},{"name":"Card"},{"name":"Icon"},{"name":"Select"},{"name":"Combobox"},{"name":"Modal"},{"name":"Table"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -193,5 +193,234 @@
   }
   Icon.names = Object.keys(ICONS);
 
-  window.StateKit = { Button: Button, TextField: TextField, Checkbox: Checkbox, Toggle: Toggle, Badge: Badge, Alert: Alert, Tabs: Tabs, Card: Card, Icon: Icon };
+  function textOf(node) { return typeof node === 'string' || typeof node === 'number' ? String(node) : ''; }
+  function fieldLabel(id, p) { return h('label', { className: 'sk-field__label', htmlFor: id }, p.label, p.optional ? h('span', { className: 'sk-field__opt' }, ' (optional)') : null); }
+  function fieldHelp(helpId, invalid, msg) { return msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? h('span', { className: 'sk-field__err-mark', 'aria-hidden': 'true' }, '!') : null, msg) : null; }
+
+  /* Select — a native <select>: the platform picker on mobile, type-ahead and keyboard for free. Use Combobox when people need to search. */
+  function Select(props) {
+    var id = useId(); var helpId = id + '-help';
+    var invalid = !!props.error; var msg = props.error || props.helper;
+    var controlled = props.value !== undefined;
+    return h('div', { className: cx('sk-field', 'sk-select', invalid && 'is-error', props.disabled && 'is-disabled') },
+      fieldLabel(id, props),
+      h('div', { className: 'sk-field__control' },
+        h('select', {
+          id: id, name: props.name, className: 'sk-field__input sk-select__input',
+          value: controlled ? props.value : undefined,
+          defaultValue: controlled ? undefined : (props.defaultValue !== undefined ? props.defaultValue : (props.placeholder ? '' : undefined)),
+          disabled: props.disabled, required: props.required,
+          'aria-invalid': invalid ? 'true' : undefined, 'aria-describedby': msg ? helpId : undefined,
+          onChange: function (e) { if (props.onChange) props.onChange(e.target.value, e); }
+        },
+          props.placeholder ? h('option', { value: '', disabled: true }, props.placeholder) : null,
+          (props.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); })),
+        h(Icon, { name: 'chevron-down', className: 'sk-select__chevron' })),
+      fieldHelp(helpId, invalid, msg));
+  }
+
+  /* Combobox — WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. The result count is announced politely. */
+  function Combobox(props) {
+    var id = useId(); var listId = id + '-list'; var helpId = id + '-help';
+    var opts = props.options || [];
+    var controlled = props.value !== undefined;
+    var vs = React.useState(props.defaultValue === undefined ? null : props.defaultValue);
+    var value = controlled ? props.value : vs[0];
+    var selected = null; for (var i = 0; i < opts.length; i++) if (opts[i].value === value) selected = opts[i];
+    var qs = React.useState(selected ? textOf(selected.label) : ''); var query = qs[0];
+    var os = React.useState(false); var open = os[0] && !props.disabled;
+    var as = React.useState(-1); var active = as[0];
+    var inputRef = React.useRef(null);
+    React.useEffect(function () { if (!os[0]) qs[1](selected ? textOf(selected.label) : ''); }, [value]);
+    React.useEffect(function () { if (open && active >= 0) { var el = document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } }, [active, open]);
+    var typed = selected ? query !== textOf(selected.label) : query !== '';
+    var q = query.trim().toLowerCase();
+    var filtered = !typed || !q ? opts : opts.filter(function (o) { return textOf(o.label).toLowerCase().indexOf(q) !== -1; });
+    var invalid = !!props.error; var msg = props.error || props.helper;
+    function commit(o) { if (!controlled) vs[1](o ? o.value : null); if (props.onChange) props.onChange(o ? o.value : null, o); qs[1](o ? textOf(o.label) : ''); os[1](false); as[1](-1); }
+    function onKey(e) {
+      var n = filtered.length;
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { os[1](true); as[1](n ? 0 : -1); } else as[1](n ? (active + 1) % n : -1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); if (!open) { os[1](true); as[1](n - 1); } else as[1](n ? (active - 1 + n) % n : -1); }
+      else if (e.key === 'Enter') { if (open && active >= 0 && filtered[active]) { e.preventDefault(); commit(filtered[active]); } }
+      else if (e.key === 'Escape') { if (open) { e.preventDefault(); os[1](false); as[1](-1); } else if (query) { e.preventDefault(); commit(null); } }
+      else if (e.key === 'Tab') { os[1](false); as[1](-1); }
+    }
+    function onBlur() { os[1](false); as[1](-1); qs[1](selected ? textOf(selected.label) : ''); }
+    var count = filtered.length;
+    var status = open ? (count ? count + (count === 1 ? ' result' : ' results') : (props.emptyText || 'No matches')) : '';
+    return h('div', { className: cx('sk-field', 'sk-combo', invalid && 'is-error', props.disabled && 'is-disabled', open && 'is-open') },
+      fieldLabel(id, props),
+      h('div', { className: 'sk-field__control' },
+        h('span', { className: 'sk-field__icon', 'aria-hidden': 'true' }, h(Icon, { name: 'search' })),
+        h('input', {
+          ref: inputRef, id: id, type: 'text', role: 'combobox', className: 'sk-field__input',
+          value: query, placeholder: props.placeholder, disabled: props.disabled, autoComplete: 'off',
+          'aria-autocomplete': 'list', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': listId,
+          'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
+          'aria-invalid': invalid ? 'true' : undefined, 'aria-describedby': msg ? helpId : undefined,
+          onChange: function (e) { qs[1](e.target.value); os[1](true); as[1](-1); },
+          onKeyDown: onKey, onBlur: onBlur,
+          onClick: function () { if (!props.disabled) os[1](true); }
+        }),
+        h('button', {
+          type: 'button', tabIndex: -1, className: 'sk-combo__toggle', disabled: props.disabled,
+          'aria-label': (open ? 'Hide ' : 'Show ') + 'options',
+          onMouseDown: function (e) { e.preventDefault(); if (inputRef.current) inputRef.current.focus(); os[1](!open); }
+        }, h(Icon, { name: 'chevron-down' }))),
+      h('ul', { id: listId, role: 'listbox', 'aria-label': textOf(props.label), className: 'sk-combo__list', hidden: !open },
+        count ? filtered.map(function (o, i) {
+          var on = o.value === value;
+          return h('li', {
+            key: o.value, id: id + '-o' + i, role: 'option', 'aria-selected': on ? 'true' : 'false',
+            className: cx('sk-combo__opt', i === active && 'is-active', on && 'is-selected'),
+            onMouseDown: function (e) { e.preventDefault(); commit(o); },
+            onMouseEnter: function () { as[1](i); }
+          }, h('span', { className: 'sk-combo__text' }, h('span', { className: 'sk-combo__label' }, o.label), o.description ? h('span', { className: 'sk-combo__desc' }, o.description) : null),
+            on ? h(Icon, { name: 'check' }) : null);
+        }) : h('li', { className: 'sk-combo__empty', role: 'presentation' }, props.emptyText || 'No matches')),
+      h('div', { role: 'status', className: 'sk-sr' }, status),
+      fieldHelp(helpId, invalid, msg));
+  }
+
+  /* Modal — native <dialog> opened with showModal(): focus stays inside, the page behind is inert, Esc closes. Focus returns to the trigger. */
+  function Modal(props) {
+    var ref = React.useRef(null); var id = useId(); var last = React.useRef(null);
+    var dismissible = props.dismissible !== false;
+    var onCloseRef = React.useRef(props.onClose); onCloseRef.current = props.onClose;
+    React.useEffect(function () {
+      var d = ref.current; if (!d) return;
+      function onCancel(e) { e.preventDefault(); if (dismissible && onCloseRef.current) onCloseRef.current('escape'); }
+      d.addEventListener('cancel', onCancel);
+      return function () { d.removeEventListener('cancel', onCancel); };
+    }, [dismissible]);
+    React.useEffect(function () {
+      var d = ref.current; if (!d) return;
+      if (props.open && !d.open) {
+        last.current = document.activeElement;
+        if (d.showModal) d.showModal(); else d.setAttribute('open', '');
+        document.documentElement.classList.add('sk-modal-open');
+        var target = (props.initialFocusRef && props.initialFocusRef.current) || d.querySelector('[data-autofocus]') ||
+          d.querySelector('.sk-modal__body input, .sk-modal__body select, .sk-modal__body textarea, .sk-modal__body button, .sk-modal__body [href], .sk-modal__footer button') || d.querySelector('.sk-modal__close');
+        if (target && target.focus) target.focus();
+      } else if (!props.open && d.open) {
+        d.close(); document.documentElement.classList.remove('sk-modal-open');
+        if (last.current && last.current.focus) last.current.focus();
+      }
+    }, [props.open]);
+    React.useEffect(function () { return function () { document.documentElement.classList.remove('sk-modal-open'); }; }, []);
+    function onMouseDown(e) { if (e.target === ref.current && dismissible && props.closeOnBackdrop !== false && props.onClose) props.onClose('backdrop'); }
+    /* A native modal dialog lets Tab leave for the browser's own toolbar; wrap it so focus stays in the dialog (WCAG 2.4.3, kit rule). */
+    function onKeyDown(e) {
+      if (e.key !== 'Tab') return;
+      var f = Array.prototype.filter.call(ref.current.querySelectorAll('a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+        function (el) { return !el.disabled && el.tabIndex !== -1 && el.getClientRects().length; });
+      if (!f.length) return;
+      var firstEl = f[0], lastEl = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === firstEl) { e.preventDefault(); lastEl.focus(); }
+      else if (!e.shiftKey && document.activeElement === lastEl) { e.preventDefault(); firstEl.focus(); }
+    }
+    return h('dialog', {
+      ref: ref, className: cx('sk-modal', 'sk-modal--' + (props.width || 'default')),
+      'aria-labelledby': id + '-t', 'aria-describedby': props.description ? id + '-d' : undefined, onMouseDown: onMouseDown, onKeyDown: onKeyDown
+    },
+      h('div', { className: 'sk-modal__panel' },
+        h('header', { className: 'sk-modal__header' },
+          h('h2', { id: id + '-t', className: 'sk-modal__title' }, props.title),
+          dismissible ? h('button', { type: 'button', className: 'sk-modal__close', 'aria-label': props.closeLabel || 'Close', onClick: function () { if (props.onClose) props.onClose('close'); } }, h(CloseIcon)) : null),
+        props.description ? h('p', { id: id + '-d', className: 'sk-modal__desc' }, props.description) : null,
+        props.children ? h('div', { className: 'sk-modal__body' }, props.children) : null,
+        props.footer ? h('footer', { className: 'sk-modal__footer' }, props.footer) : null));
+  }
+
+  function useWidth(ref) {
+    var s = React.useState(0);
+    React.useEffect(function () {
+      var el = ref.current; if (!el) return;
+      s[1](el.getBoundingClientRect().width);
+      if (typeof ResizeObserver === 'undefined') return;
+      var ro = new ResizeObserver(function (en) { s[1](en[0].contentRect.width); });
+      ro.observe(el); return function () { ro.disconnect(); };
+    }, []);
+    return s[0];
+  }
+
+  /* Table — sortable headers (aria-sort), row selection, loading and empty states. Below 640px of its own width it switches to
+     narrowLayout: 'scroll' (columns kept, scrolls in a labeled region, first column sticky) or 'stacked' (a list of cards). */
+  function Table(props) {
+    var cols = props.columns || []; var rows = props.rows || []; var keyOf = function (r) { return r[props.rowKey || 'id']; };
+    var wrap = React.useRef(null); var width = useWidth(wrap);
+    var layout = width > 0 && width < (props.breakpoint || 640) ? (props.narrowLayout || 'scroll') : 'wide';
+    var id = useId(); var ann = React.useState('');
+    var selectable = !!props.onSelectionChange; var sel = props.selected || [];
+    var first = cols[0] || { key: '' };
+    var rowName = function (r) { return props.rowLabel ? props.rowLabel(r) : textOf(r[first.key]) || 'row'; };
+    var cell = function (c, r) { return c.render ? c.render(r) : r[c.key]; };
+    var keys = rows.map(keyOf);
+    var allOn = rows.length > 0 && keys.every(function (k) { return sel.indexOf(k) >= 0; });
+    var someOn = !allOn && keys.some(function (k) { return sel.indexOf(k) >= 0; });
+    function toggleRow(k) { props.onSelectionChange(sel.indexOf(k) >= 0 ? sel.filter(function (x) { return x !== k; }) : sel.concat([k])); }
+    function toggleAll() { props.onSelectionChange(allOn ? sel.filter(function (k) { return keys.indexOf(k) < 0; }) : sel.concat(keys.filter(function (k) { return sel.indexOf(k) < 0; }))); }
+    function setSort(key, dir) { props.onSortChange({ key: key, direction: dir }); var c = cols.filter(function (x) { return x.key === key; })[0]; ann[1]('Sorted by ' + textOf(c && c.header) + ', ' + dir); }
+    function sortBy(c) { setSort(c.key, props.sort && props.sort.key === c.key && props.sort.direction === 'ascending' ? 'descending' : 'ascending'); }
+    var check = function (label, checked, onChange) { return h(Checkbox, { label: h('span', { className: 'sk-sr' }, label), checked: checked, onChange: onChange }); };
+    var skel = props.loadingRows || 3;
+    var empty = props.empty || 'Nothing here yet.';
+    var foot = props.footer ? h('p', { id: id + '-f', className: 'sk-table__footer' }, props.footer) : null;
+    var live = h('div', { role: 'status', className: 'sk-sr' }, ann[0]);
+    var body;
+    if (layout === 'stacked') {
+      var sortable = cols.filter(function (c) { return c.sortable; });
+      body = h('div', { className: 'sk-table-stack' },
+        h('p', { id: id + '-cap', className: props.captionHidden ? 'sk-sr' : 'sk-table__caption' }, props.caption),
+        (selectable || (sortable.length && props.onSortChange)) ? h('div', { className: 'sk-table__toolbar' },
+          selectable ? h(Checkbox, { label: 'Select all', checked: allOn ? true : someOn ? 'mixed' : false, onChange: toggleAll }) : h('span'),
+          sortable.length && props.onSortChange ? h(Select, {
+            label: 'Sort by', value: props.sort ? props.sort.key + ':' + props.sort.direction : '', placeholder: 'Choose',
+            options: [].concat.apply([], sortable.map(function (c) { return [{ value: c.key + ':ascending', label: textOf(c.header) + ', ascending' }, { value: c.key + ':descending', label: textOf(c.header) + ', descending' }]; })),
+            onChange: function (v) { var p = v.split(':'); setSort(p[0], p[1]); }
+          }) : null) : null,
+        h('ul', { className: 'sk-table__cards', 'aria-labelledby': id + '-cap', 'aria-busy': props.loading ? 'true' : undefined, 'aria-describedby': foot ? id + '-f' : undefined },
+          props.loading ? Array.apply(null, Array(skel)).map(function (_, i) { return h('li', { key: i, className: 'sk-table__card' }, h('span', { className: 'sk-skel sk-skel--title' }), h('span', { className: 'sk-skel' }), h('span', { className: 'sk-skel' })); })
+          : rows.length ? rows.map(function (r) {
+            var k = keyOf(r); var on = sel.indexOf(k) >= 0;
+            return h('li', { key: k, className: cx('sk-table__card', on && 'is-selected') },
+              h('div', { className: 'sk-table__card-top' },
+                selectable ? check('Select ' + rowName(r), on, function () { toggleRow(k); }) : null,
+                h('div', { className: 'sk-table__card-title' }, cell(first, r)),
+                props.rowActions ? h('div', { className: 'sk-table__actions' }, props.rowActions(r)) : null),
+              h('dl', { className: 'sk-table__fields' }, cols.slice(1).map(function (c) { return h('div', { key: c.key, className: 'sk-table__field' }, h('dt', null, c.header), h('dd', null, cell(c, r))); })));
+          }) : h('li', { className: 'sk-table__empty' }, empty)),
+        foot);
+    } else {
+      var n = cols.length + (selectable ? 1 : 0) + (props.rowActions ? 1 : 0);
+      var table = h('table', { className: cx('sk-table', layout === 'scroll' && 'sk-table--scroll', selectable && 'has-check'), 'aria-busy': props.loading ? 'true' : undefined, 'aria-describedby': foot ? id + '-f' : undefined },
+        h('caption', { className: props.captionHidden ? 'sk-sr' : 'sk-table__caption' }, props.caption),
+        h('thead', null, h('tr', null,
+          selectable ? h('th', { scope: 'col', className: 'sk-table__check' }, check('Select all rows', allOn ? true : someOn ? 'mixed' : false, toggleAll)) : null,
+          cols.map(function (c, i) {
+            var dir = props.sort && props.sort.key === c.key ? props.sort.direction : null;
+            return h('th', { key: c.key, scope: 'col', className: cx(c.align === 'end' && 'is-end', i === 0 && 'is-first'), 'aria-sort': c.sortable ? (dir || 'none') : undefined, style: c.width ? { width: c.width } : undefined },
+              c.sortable && props.onSortChange
+                ? h('button', { type: 'button', className: 'sk-table__sort', onClick: function () { sortBy(c); } }, c.header, h(Icon, { name: dir === 'ascending' ? 'chevron-up' : dir === 'descending' ? 'chevron-down' : 'chevrons-up-down' }))
+                : c.header);
+          }),
+          props.rowActions ? h('th', { scope: 'col', className: 'sk-table__actions' }, h('span', { className: 'sk-sr' }, 'Actions')) : null)),
+        h('tbody', null,
+          props.loading ? Array.apply(null, Array(skel)).map(function (_, i) { return h('tr', { key: i }, Array.apply(null, Array(n)).map(function (_, j) { return h('td', { key: j }, h('span', { className: 'sk-skel' })); })); })
+          : rows.length ? rows.map(function (r) {
+            var k = keyOf(r); var on = sel.indexOf(k) >= 0;
+            return h('tr', { key: k, className: on ? 'is-selected' : undefined },
+              selectable ? h('td', { className: 'sk-table__check' }, check('Select ' + rowName(r), on, function () { toggleRow(k); })) : null,
+              cols.map(function (c, i) { return i === 0 ? h('th', { key: c.key, scope: 'row', className: cx('is-first', c.align === 'end' && 'is-end') }, cell(c, r)) : h('td', { key: c.key, className: c.align === 'end' ? 'is-end' : undefined }, cell(c, r)); }),
+              props.rowActions ? h('td', { className: 'sk-table__actions' }, props.rowActions(r)) : null);
+          }) : h('tr', null, h('td', { colSpan: n, className: 'sk-table__empty' }, empty))));
+      body = layout === 'scroll'
+        ? h('div', null, h('div', { className: 'sk-table__scroll', role: 'region', 'aria-label': (textOf(props.caption) || 'Table') + ', scrolls sideways', tabIndex: 0 }, table), h('p', { className: 'sk-table__hint' }, 'Scroll sideways to see all ' + cols.length + ' columns.'), foot)
+        : h('div', null, h('div', { className: 'sk-table__wide' }, table), foot);
+    }
+    return h('div', { ref: wrap, className: cx('sk-table-wrap', 'is-' + layout) }, body, live);
+  }
+
+  window.StateKit = { Button: Button, TextField: TextField, Checkbox: Checkbox, Toggle: Toggle, Badge: Badge, Alert: Alert, Tabs: Tabs, Card: Card, Icon: Icon, Select: Select, Combobox: Combobox, Modal: Modal, Table: Table };
 })();

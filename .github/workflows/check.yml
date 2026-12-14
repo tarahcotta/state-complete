@@ -50,6 +50,10 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/diff-tokens.mjs >> "$GITHUB_STEP_SUMMARY"
+      - name: React components in Chrome (keyboard, focus, layouts, axe-core WCAG 2.2 AA)
+        run: |
+          npm i --no-save --no-audit --no-fund --prefix packages/react/test react@18 react-dom@18 axe-core@4 playwright-core@1
+          CHROME_PATH="$(command -v google-chrome || command -v chromium)" node packages/react/test/test.cjs
       - name: JavaScript syntax
         run: |
           node --check packages/react/src/bundle.js

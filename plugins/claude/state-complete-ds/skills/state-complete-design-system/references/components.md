@@ -105,6 +105,23 @@ An independent yes/no choice that takes effect when the form is submitted.
 - The box outline is `border-default` (3:1 against the background, WCAG 1.4.11). The checked fill is `bg-accent`, with the checkmark in `text-on-accent`.
 - Focus draws `--focus-ring` around the box.
 
+## Combobox
+
+A text input that filters a list of options as people type (WAI-ARIA 1.2 combobox with a listbox popup).
+
+## Keyboard
+Type to filter. ↓ opens the list and moves down, ↑ moves up, Enter chooses, Esc closes the list and a second Esc clears the value, Tab leaves. The highlighted option is tracked with `aria-activedescendant`, so focus stays in the input.
+
+## Rules
+- **The result count is announced politely** ("5 results", or the empty text), so screen reader users know the list changed.
+- **Nothing is chosen until people choose it.** Typed text that doesn't match a chosen option is put back on blur; free text is not a value.
+- **"No matches" offers a way forward** in your `emptyText` when you can: "No matches. Check the spelling or browse all cities."
+- **Use Select instead for short lists** people scan rather than search.
+
+## The consumer provides
+- `label`, `options` (with optional `description` per option), `helper` or `error`.
+- `value` and `onChange`, called with the option's value, or `null` when cleared.
+
 ## Icon
 
 57 outline glyphs on a 16px grid with a 1.5px stroke and round caps, drawn to match Inter at 14px. The same set is the Icon component in the Figma kit.
@@ -122,6 +139,70 @@ An independent yes/no choice that takes effect when the form is submitted.
 
 ## The consumer provides
 - Any glyph that isn't in the set. Draw it on the same grid: 16×16 viewBox, 1.5 stroke, round caps and joins, about 1.5px inset.
+
+## Modal
+
+A dialog that blocks the page until people respond, built on the native `<dialog>` element with `showModal()`.
+
+## Behavior
+- **Focus:** moves to the first field or button in the body (or `initialFocusRef`) when it opens, wraps with Tab and Shift+Tab, and returns to the trigger when it closes.
+- **The page behind is inert** and doesn't scroll.
+- **Esc, the backdrop and Close all call `onClose`** with the reason. Set `dismissible={false}` only when a choice is required; then provide the choice in the footer.
+- **Named by its title** (`aria-labelledby`) and described by `description` (`aria-describedby`).
+- **At 320px** it fits the screen with a 16px margin, the body scrolls inside, and footer buttons stack full width with the main action on top.
+
+## Rules
+- **Use a modal only when people must answer before going on.** For information or optional tasks, use a Drawer, an inline panel or a new page.
+- **Destructive confirmations name the object and the consequence:** title "Delete Checkout redesign?", description "The project and its 31 files are deleted for everyone. This can't be undone." The danger button repeats the verb: "Delete project".
+- **Footer order:** cancel first, main action last.
+- **Don't stack modals.** If a modal needs another one, it should be a page.
+
+## The consumer provides
+- `open` and `onClose` (you control visibility), `title`, `description`, body content and `footer` buttons.
+
+## Select
+
+A native `<select>` with the kit's label, helper and error. Use it for picking one option from a known list.
+
+## Rules
+- **Native on purpose.** Phones show their own picker, and keyboard, type-ahead and screen reader support come with the element. Don't rebuild it as a custom listbox unless options need rich content.
+- **Over about 15 options, or when people know what they're looking for, use Combobox** so they can type.
+- **Choosing never submits or navigates** (WCAG 3.2.2). Apply the choice with the form's own action.
+- **A placeholder is a disabled first option** ("Choose a time zone"), not a fake choice like "None".
+- **Sort options in the order people expect:** alphabetical, by frequency, or by a natural order (sizes, dates). Say which in the helper if it isn't obvious.
+
+## The consumer provides
+- `label`, `options`, and `helper` or `error` text.
+- `value` and `onChange` (controlled), or `defaultValue`.
+
+## Table
+
+Rows of records with sortable headers, row selection, loading and empty states, and two layouts for narrow containers.
+
+## Layouts
+The table measures its own container, not the window. Below `breakpoint` (640px) it switches to `narrowLayout`:
+
+| Layout | Use when | What changes |
+|---|---|---|
+| **scroll** (default) | People compare values across rows or columns: prices, logs, schedules, financial data. | Columns are kept. The table scrolls inside a focusable region labeled "Projects, scrolls sideways". The checkbox and first column stay put. A hint names how many columns there are. The page itself never scrolls sideways (WCAG 1.4.10). |
+| **stacked** | People act on one item at a time: projects, orders, inbox items. | Each row becomes a card in a list (`ul`/`li`). The first column is the card title; every other field keeps its label in a `dl`. Select all and Sort by sit above the list. |
+
+## Accessibility built in
+- `caption` names the table (required; `captionHidden` hides it visually).
+- The first column is the row header (`th scope="row"`).
+- Sortable headers are buttons, the header cell carries `aria-sort`, and the new order is announced.
+- Row checkboxes are named "Select <row>"; select-all shows a mixed state when some rows are selected.
+- Loading sets `aria-busy` and shows skeleton rows; empty shows your `empty` content in one cell or card.
+
+## Rules
+- **Put the identifying column first.** It becomes the row header, the sticky column and the card title.
+- **Right-align numbers** with `align: 'end'` (tabular figures).
+- **Row actions must be reachable without hover.** Give icon-only actions an `aria-label` that names the row: "More actions for Checkout redesign".
+- **Sorting is yours.** `onSortChange` tells you what was asked; re-order the rows and pass the new `sort` back.
+
+## The consumer provides
+- `caption`, `columns`, `rows` (with a unique `id`, or set `rowKey`).
+- Optional: `sort` and `onSortChange`, `selected` and `onSelectionChange`, `rowActions`, `loading`, `empty`, `footer`, `narrowLayout`.
 
 ## Tabs
 

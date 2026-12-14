@@ -69,6 +69,18 @@ Flat by default: surfaces separate with `border-subtle` and the canvas/surface c
 ### Focus
 Every interactive element shows `--focus-ring` on `:focus-visible`: a 2px ring with a 2px gap in the canvas color, so it stays visible against accent fills in both themes.
 
+## Sizes
+Controls have four sizes, set once on a container with `data-size` (CSS) or the **Size** variable mode (Figma). Components never take a size prop, so a whole form or toolbar changes together.
+
+| Mode | Control height | Use for |
+|---|---|---|
+| sm | 32 | Dense tools, table toolbars, filters. Checkbox and radio rows stay 24px (WCAG 2.5.8). |
+| md (default) | 40 | Most product UI. |
+| lg | 48 | Marketing, onboarding, one-question screens. |
+| touch | 44 | Phones and kiosks. Every target 44px, input text 16px so iOS doesn't zoom on focus. |
+
+Use one size per region. Mixed sizes in one form read as a hierarchy that isn't there.
+
 ## Responsive behavior
 - **Every Figma component is auto layout**, down to icon frames. Overlay shapes (status dots, focus rings, progress fill) are absolute children pinned or scaled inside an auto layout parent.
 - **Containers fill their parent:** fields, menus, listboxes, alerts, cards, forms, tables, toasts. Long text wraps. Single-line values (Select, Combobox) truncate with an ellipsis.
@@ -104,7 +116,7 @@ Re-theme by changing token values, never component CSS:
 4. Re-run a contrast check in both themes before shipping.
 
 ## Components here
-Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon: live React on `window.StateKit`, with all states in each preview.
+Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal and Table: live React on `window.StateKit`, with all states in each preview.
 
 ## Not synced
 - **Remaining Figma components**, still designed in Figma only: Button group, Avatar, Dropdown, Textarea, Radio group, Select, Combobox, Action panel, Form layout, Sign-in form, Password reset, Data list, Table, Grid list, Feed, Description list, Stats, Calendar, Notification, Modal dialog, Drawer, Breadcrumbs, Pagination, Progress bar and Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Divider, List container, Media object, Container, App shell.

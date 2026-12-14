@@ -8,7 +8,7 @@
 //   Text styles "Heading/M" → "heading-m", "Display" → "display"
 // Anything else (usage notes, fonts, shadows, meta) lives only in tokens.json and is preserved.
 
-const COLLECTIONS = { color: 'Color', spacing: 'Spacing', radius: 'Radius', primitives: 'Primitives' };
+const COLLECTIONS = { color: 'Color', spacing: 'Spacing', radius: 'Radius', primitives: 'Primitives', size: 'Size' };
 const WEIGHTS = { Thin: 100, ExtraLight: 200, 'Extra Light': 200, Light: 300, Regular: 400, Medium: 500, SemiBold: 600, 'Semi Bold': 600, Bold: 700, ExtraBold: 800, 'Extra Bold': 800, Black: 900 };
 
 function figmaNameToToken(name) { return name.replace(/^color\//, '').split('/').join('-').replace(/\s+/g, '-').toLowerCase(); }
@@ -66,6 +66,16 @@ async function readFigma(figma) {
       snap[fam][figmaNameToToken(v.name)] = { value: fmtPx(n), figmaName: v.name, id: v.id };
     }
   }
+  // Size: one variable per token, one mode per size (md, sm, lg, touch)
+  snap.sizeModes = []; snap.sizes = {};
+  const size = find(COLLECTIONS.size);
+  if (size) {
+    snap.sizeModes = size.modes.map(m => m.name);
+    for (const v of vars.filter(x => x.variableCollectionId === size.id && x.resolvedType === 'FLOAT')) {
+      const value = {}; for (const m of size.modes) { const n = resolve(v, m.name); if (typeof n === 'number') value[m.name] = fmtPx(n); }
+      snap.sizes[figmaNameToToken(v.name)] = { value, figmaName: v.name, id: v.id };
+    }
+  }
   for (const s of await figma.getLocalTextStylesAsync()) {
     const lh = s.lineHeight.unit === 'PIXELS' ? fmtPx(s.lineHeight.value) : s.lineHeight.unit === 'PERCENT' ? `${s.lineHeight.value / 100}` : 'normal';
     const ls = s.letterSpacing.unit === 'PIXELS' ? s.letterSpacing.value : (s.letterSpacing.value / 100) * s.fontSize;
@@ -101,6 +111,16 @@ function compare(snap, tokens) {
     }
     for (const name of Object.keys(code)) if (!snap[fam][name]) changes.push({ kind: 'code-only', family: fam, name, code: code[name].value });
   }
+  if (snap.sizes) {
+    const code = Object.fromEntries((tokens.size?.tokens || []).map(t => [t.name, t]));
+    const modes = [...new Set([...(snap.sizeModes || []), ...(tokens.size?.modes || []).map(m => m.id)])];
+    for (const [name, f] of Object.entries(snap.sizes)) {
+      const c = code[name];
+      if (!c) { changes.push({ kind: 'figma-only', family: 'size', name, figma: f.value }); continue; }
+      for (const m of modes) if (px(f.value[m] ?? 'NaN') !== px(c.value[m] ?? 'NaN') && !(f.value[m] === undefined && c.value[m] === undefined)) changes.push({ kind: 'changed', family: 'size', name, detail: m, figma: f.value[m], code: c.value[m] });
+    }
+    for (const name of Object.keys(code)) if (!snap.sizes[name]) changes.push({ kind: 'code-only', family: 'size', name, code: code[name].value });
+  }
   const codeStyles = {};
   for (const g of tokens.type?.groups || []) for (const s of g.styles) codeStyles[s.name] = Object.assign({ group: g.name, familyKey: s.family || g.family }, s);
   for (const [name, f] of Object.entries(snap.styles)) {
@@ -130,6 +150,12 @@ function mergeIntoTokens(snap, tokens) {
     out[fam] = out[fam] || { tokens: [] };
     const m = Object.fromEntries(out[fam].tokens.map(t => [t.name, t]));
     for (const [name, f] of Object.entries(snap[fam])) { if (m[name]) m[name].value = f.value; else out[fam].tokens.push({ name, value: f.value, usage: 'TODO: describe when to use this token.' }); }
+  }
+  if (snap.sizes && Object.keys(snap.sizes).length) {
+    out.size = out.size || { modes: [], tokens: [] };
+    for (const m of snap.sizeModes || []) if (!out.size.modes.find(x => x.id === m)) out.size.modes.push({ id: m, name: m, usage: 'TODO: describe when to use this size.' });
+    const m = Object.fromEntries(out.size.tokens.map(t => [t.name, t]));
+    for (const [name, f] of Object.entries(snap.sizes)) { if (m[name]) m[name].value = f.value; else out.size.tokens.push({ name, value: f.value, usage: 'TODO: describe when to use this token.' }); }
   }
   out.type = out.type || { fonts: [], families: {}, groups: [] };
   const all = {}; for (const g of out.type.groups) for (const s of g.styles) all[s.name] = s;
@@ -190,6 +216,25 @@ async function applyToFigma(figma, tokens, snap, opts) {
       v.setValueForMode(col.modes[0].modeId, n);
     }
   }
+  let sizeCol = find(COLLECTIONS.size); const sizeVars = {};
+  if (tokens.size?.tokens?.length) {
+    if (!sizeCol) { log.push('create collection Size with modes ' + tokens.size.modes.map(m => m.id).join(', ')); if (!dry) { sizeCol = figma.variables.createVariableCollection(COLLECTIONS.size); sizeCol.renameMode(sizeCol.modes[0].modeId, tokens.size.modes[0].id); } }
+    if (sizeCol) for (const m of tokens.size.modes.slice(1)) if (!sizeCol.modes.find(x => x.name === m.id)) { log.push('add size mode ' + m.id); if (!dry) sizeCol.addMode(m.id); }
+    const existing = sizeCol ? Object.fromEntries(vars.filter(x => x.variableCollectionId === sizeCol.id).map(v => [figmaNameToToken(v.name), v])) : {};
+    for (const t of tokens.size.tokens) {
+      let v = existing[t.name]; const cur = snap.sizes && snap.sizes[t.name];
+      for (const m of tokens.size.modes) {
+        const want = t.value[m.id]; if (want === undefined) continue;
+        if (cur && px(cur.value[m.id] ?? 'NaN') === px(want)) continue;
+        log.push(`${v || cur ? 'update' : 'create'} ${t.name} (${m.id}) → ${px(want)}`);
+        if (dry) continue;
+        if (!v) { v = figma.variables.createVariable(t.name.replace('-', '/'), sizeCol, 'FLOAT'); v.scopes = /text$/.test(t.name) ? ['FONT_SIZE'] : /line$/.test(t.name) ? ['LINE_HEIGHT'] : /padding|gap/.test(t.name) ? ['GAP'] : ['WIDTH_HEIGHT']; existing[t.name] = v; }
+        const mode = sizeCol.modes.find(x => x.name === m.id); if (mode) v.setValueForMode(mode.modeId, px(want));
+      }
+      if (v && t.usage && !dry && v.description !== t.usage) v.description = t.usage;
+      if (v) sizeVars[t.name] = v;
+    }
+  }
   const styles = await figma.getLocalTextStylesAsync();
   const byTok = Object.fromEntries(styles.map(s => [styleNameToToken(s.name), s]));
   const famName = key => ((tokens.type.families || {})[key] || 'Inter').split(',')[0].replace(/["']/g, '').trim();
@@ -209,6 +254,12 @@ async function applyToFigma(figma, tokens, snap, opts) {
     st.lineHeight = /px$/.test(String(s.lineHeight)) ? { unit: 'PIXELS', value: px(s.lineHeight) } : { unit: 'PERCENT', value: Number(s.lineHeight) * 100 };
     st.letterSpacing = { unit: 'PIXELS', value: s.letterSpacing ? px(s.letterSpacing) : 0 };
     if (s.usage && st.description !== s.usage) st.description = s.usage;
+  }
+  // Styles that follow the size mode stay bound to their size variables
+  for (const g of tokens.type?.groups || []) for (const s of g.styles) {
+    if (!s.size || dry) continue;
+    const st = (await figma.getLocalTextStylesAsync()).find(x => styleNameToToken(x.name) === s.name); if (!st) continue;
+    for (const [field, tok] of Object.entries(s.size)) { const v = sizeVars[tok]; if (v && !(st.boundVariables && st.boundVariables[field] && st.boundVariables[field].id === v.id)) { st.setBoundVariable(field, v); log.push(`bind ${s.name} ${field} → ${tok}`); } }
   }
   return log;
 }

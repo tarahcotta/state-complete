@@ -18,7 +18,14 @@ const snap = { themes: tokens.color.themes, colors: {}, spacing: {}, radius: {},
 for (const t of tokens.color.tokens) snap.colors[t.name] = { value: t.value };
 for (const f of ['spacing', 'radius']) for (const t of tokens[f].tokens) snap[f][t.name] = { value: t.value };
 for (const g of tokens.type.groups) for (const s of g.styles) snap.styles[s.name] = { fontSize: s.fontSize, lineHeight: s.lineHeight, fontWeight: s.fontWeight, letterSpacing: s.letterSpacing };
+snap.sizeModes = tokens.size.modes.map(m => m.id); snap.sizes = {};
+for (const t of tokens.size.tokens) snap.sizes[t.name] = { value: Object.assign({}, t.value) };
 ok(core.compare(snap, tokens).length === 0, 'identical snapshot compares clean');
+const sizeChange = JSON.parse(JSON.stringify(snap)); sizeChange.sizes['size-control-height'].value.touch = '48px';
+const sc = core.compare(sizeChange, tokens);
+ok(sc.length === 1 && sc[0].family === 'size' && sc[0].detail === 'touch', 'detects one changed size in one mode');
+ok(core.mergeIntoTokens(sizeChange, tokens).size.tokens.find(t => t.name === 'size-control-height').value.touch === '48px', 'merge applies the size change');
+ok(JSON.stringify(core.mergeIntoTokens(snap, tokens).size) === JSON.stringify(tokens.size), 'merge keeps size modes and usage notes');
 const merged = core.mergeIntoTokens(snap, tokens);
 ok(JSON.stringify(merged.color.tokens) === JSON.stringify(tokens.color.tokens), 'merge keeps colors and usage notes');
 ok(JSON.stringify(merged.type.fonts) === JSON.stringify(tokens.type.fonts), 'merge keeps fonts');

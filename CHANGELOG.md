@@ -2,7 +2,18 @@
 
 This project follows [Semantic Versioning](https://semver.org). Token renames and removed props are breaking changes.
 
-## Unreleased
+## 0.2.0 — 2026-12-13
+
+### Sizes
+- New `size` tokens with four modes: **md** (default), **sm** (dense tools and tables), **lg** (marketing and onboarding) and **touch** (phones and kiosks: every target at least 44px, input text 16px so iOS doesn't zoom). 13 tokens cover control, item and tab heights, padding, gap, label text, checkbox and toggle geometry.
+- CSS: set `data-size="sm|lg|touch"` on any container; md is the default on `:root`. New text styles `control-label` and `control-value` follow the mode.
+- Figma: new **Size** variable collection with the same four modes, bound in 136 variants across 15 component sets (Button, Button group, Text field, Select, Combobox, Textarea, Menu item, Option, Top nav link, Nav item, Page item, Tab, Checkbox, Radio, Toggle). Switch a frame's mode to resize everything inside it. New **Sizes** page shows all four side by side. Token Sync reads, compares and imports sizes; first compare against the live file: zero differences.
+- sm keeps every checkbox and radio row at 24px, so it still passes WCAG 2.5.8.
+
+### React
+- New components: **Select** (native), **Combobox** (WAI-ARIA 1.2, filtering, announced result count), **Modal** (native `<dialog>`, focus wraps and returns, scroll lock) and **Table** (sorting with `aria-sort` and an announcement, selection with a mixed select-all, loading and empty states, and the Scroll and Stacked narrow layouts chosen by container width). Types in `index.d.ts`, docs in `docs/components/`.
+- Button, TextField, Checkbox, Toggle and Tabs use the size tokens. **Changed:** at md, Button and TextField are now 40px (were 36) and Tab is 44px (was 40), matching Figma. Check fixed-height layouts around them.
+- `packages/react/test/`: browser tests in Chrome for sizes, keyboard and focus behavior, both Table layouts, and axe-core WCAG 2.2 AA in Light and Dark. Run in CI.
 
 ### Accessibility: WCAG 2.2 AA pass criteria
 - New source `a11y/wcag-2.2-aa.json`: two baselines (every component; every interactive component), 33 Level A and AA criteria a component can pass or fail on its own, and the extra rules for each of the 39 component pages. The build validates it (unknown criterion, unknown baseline or empty rule fails) and generates `docs/wcag-2.2-aa.md`.

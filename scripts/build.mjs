@@ -33,8 +33,18 @@ lines.push(':root {');
 for (const fam of ['spacing', 'radius']) for (const t of tokens[fam].tokens) lines.push(`  --${t.name}: ${t.value};`);
 for (const [k, v] of Object.entries(tokens.type.families)) lines.push(`  --font-${k}: ${v};`);
 lines.push('}');
+// Sizes: md on :root, every mode as [data-size]. Set data-size on any container to resize the controls inside it.
+if (tokens.size?.tokens?.length) {
+  tokens.size.modes.forEach((m, i) => {
+    lines.push(`${i === 0 ? `:root, [data-size="${m.id}"]` : `[data-size="${m.id}"]`} {`);
+    for (const t of tokens.size.tokens) lines.push(`  --${t.name}: ${t.value[m.id]};`);
+    lines.push('}');
+  });
+}
 for (const g of tokens.type.groups) for (const s of g.styles) {
-  lines.push(`.${s.name} { font-family: var(--font-${s.family ?? g.family}); font-size: ${s.fontSize}; line-height: ${s.lineHeight}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''} }`);
+  const fs = s.size?.fontSize ? `var(--${s.size.fontSize}, ${s.fontSize})` : s.fontSize;
+  const lh = s.size?.lineHeight ? `var(--${s.size.lineHeight}, ${s.lineHeight})` : s.lineHeight;
+  lines.push(`.${s.name} { font-family: var(--font-${s.family ?? g.family}); font-size: ${fs}; line-height: ${lh}; font-weight: ${s.fontWeight};${s.letterSpacing ? ` letter-spacing: ${s.letterSpacing};` : ''} }`);
 }
 // Responsive display: one size down on narrow screens
 const ds = tokens.type.groups.flatMap(g => g.styles).find(s => s.name === 'display-s');

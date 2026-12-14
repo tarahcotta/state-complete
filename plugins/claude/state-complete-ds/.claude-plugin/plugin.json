@@ -1,6 +1,6 @@
 {
   "name": "state-complete-ds",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tarah Cotta's State-Complete Components design system for Claude: tokens, components, writing rules and WCAG AA baseline, plus /state-audit for missing states and /a11y-annotate for accessibility hand-off annotations.",
   "author": { "name": "Tarah Cotta" },
   "keywords": ["design-system", "ui", "accessibility", "wcag", "states", "annotations"]

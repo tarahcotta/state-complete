@@ -22,7 +22,7 @@ const flat = t => {
     if (typeof c.value === 'string') out[`color ${c.name}`] = c.value;
     else for (const [th, v] of Object.entries(c.value)) out[`color ${c.name} (${th})`] = v;
   }
-  for (const fam of ['spacing', 'radius', 'shadow']) for (const x of t[fam]?.tokens ?? []) {
+  for (const fam of ['spacing', 'radius', 'shadow', 'size']) for (const x of t[fam]?.tokens ?? []) {
     if (typeof x.value === 'string') out[`${fam} ${x.name}`] = x.value;
     else for (const [th, v] of Object.entries(x.value)) out[`${fam} ${x.name} (${th})`] = v;
   }

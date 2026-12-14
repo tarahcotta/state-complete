@@ -136,3 +136,112 @@ export interface IconProps {
   className?: string;
 }
 export declare function Icon(props: IconProps): JSX.Element;
+
+export interface SelectOption { value: string; label: string; disabled?: boolean; }
+export interface SelectProps {
+  /** Always visible. */
+  label: string;
+  options: SelectOption[];
+  value?: string;
+  defaultValue?: string;
+  /** First, disabled option shown until something is chosen ("Choose a time zone"). */
+  placeholder?: string;
+  helper?: string;
+  /** Replaces helper while present; sets aria-invalid. */
+  error?: string;
+  optional?: boolean;
+  required?: boolean;
+  disabled?: boolean;
+  name?: string;
+  /** Choosing never submits or navigates on its own (WCAG 3.2.2). */
+  onChange?: (value: string, e: ChangeEvent<HTMLSelectElement>) => void;
+}
+/** Native <select>: platform picker on mobile, keyboard and type-ahead for free. Use Combobox when people need to search. */
+export declare function Select(props: SelectProps): JSX.Element;
+
+export interface ComboboxOption { value: string; label: string; description?: string; }
+export interface ComboboxProps {
+  label: string;
+  options: ComboboxOption[];
+  /** The chosen option's value, or null for none. */
+  value?: string | null;
+  defaultValue?: string | null;
+  placeholder?: string;
+  helper?: string;
+  error?: string;
+  optional?: boolean;
+  disabled?: boolean;
+  /** Shown and announced when nothing matches. Default "No matches". */
+  emptyText?: string;
+  onChange?: (value: string | null, option: ComboboxOption | null) => void;
+}
+/** WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. Typed text that isn't chosen is reverted on blur. */
+export declare function Combobox(props: ComboboxProps): JSX.Element;
+
+export interface ModalProps {
+  open: boolean;
+  /** Called with why it closed. Close it by setting open to false. */
+  onClose?: (reason: 'escape' | 'backdrop' | 'close') => void;
+  /** Names the dialog (aria-labelledby). For a destructive confirmation, name the object: "Delete Checkout redesign?" */
+  title: ReactNode;
+  /** Short consequence text, read with the title (aria-describedby). */
+  description?: ReactNode;
+  /** Body slot. */
+  children?: ReactNode;
+  /** Footer slot: Buttons, cancel first, main action last. Stacks full-width under 480px. */
+  footer?: ReactNode;
+  /** narrow 400, default 480, wide 640. */
+  width?: 'narrow' | 'default' | 'wide';
+  /** false: no close button, Esc and backdrop do nothing. Use only when a choice is required. */
+  dismissible?: boolean;
+  /** Default true. */
+  closeOnBackdrop?: boolean;
+  /** Where focus goes on open. Default: the first field or button in the body, then the footer, then Close. */
+  initialFocusRef?: { current: HTMLElement | null };
+  closeLabel?: string;
+}
+/** Native <dialog> with showModal(): page behind is inert, Tab wraps inside, Esc closes, focus returns to the trigger. */
+export declare function Modal(props: ModalProps): JSX.Element;
+
+export interface TableColumn<Row = any> {
+  key: string;
+  /** Plain text: also used for sort announcements and stacked-card labels. */
+  header: string;
+  /** end: right-aligned with tabular figures, for numbers. */
+  align?: 'start' | 'end';
+  sortable?: boolean;
+  width?: string | number;
+  render?: (row: Row) => ReactNode;
+}
+export interface TableProps<Row = any> {
+  /** Names the table. Required; hide it visually with captionHidden if a heading already says it. */
+  caption: string;
+  captionHidden?: boolean;
+  /** The first column identifies the row: it becomes the row header, the sticky column in Scroll and the card title in Stacked. */
+  columns: TableColumn<Row>[];
+  rows: Row[];
+  /** Key of the unique id field. Default "id". */
+  rowKey?: string;
+  sort?: { key: string; direction: 'ascending' | 'descending' };
+  /** Sorting is yours: re-order rows when this fires. The change is announced. */
+  onSortChange?: (sort: { key: string; direction: 'ascending' | 'descending' }) => void;
+  selected?: Array<string | number>;
+  /** Turns on row checkboxes and select-all (with a mixed state). */
+  onSelectionChange?: (keys: Array<string | number>) => void;
+  /** Name used for "Select <row>". Default: the first column's text. */
+  rowLabel?: (row: Row) => string;
+  /** Actions slot per row, e.g. an icon Button with aria-label "More actions for <row>". */
+  rowActions?: (row: Row) => ReactNode;
+  loading?: boolean;
+  loadingRows?: number;
+  /** Empty state: what goes here and one way to add it. */
+  empty?: ReactNode;
+  /** Count or pagination summary under the table ("Showing 4 of 24 projects"). */
+  footer?: ReactNode;
+  /** Below this container width the table switches layout. Default 640. */
+  breakpoint?: number;
+  /** scroll (default): columns kept, scrolls in a labeled region, first column sticky; for comparing across rows.
+   *  stacked: a list of cards with every field labeled; for acting on one item at a time. */
+  narrowLayout?: 'scroll' | 'stacked';
+}
+export declare function Table<Row = any>(props: TableProps<Row>): JSX.Element;
