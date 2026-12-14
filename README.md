@@ -15,7 +15,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
 | **Figma plugins** | [`annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design · [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` |
-| **Widget (FigJam and Design)** | [`prediction-tracker`](plugins/figma/prediction-tracker): lock a usability test prediction before session 1, record results, see Met or Not met |
+| **Widget (FigJam and Design)** | [Prediction Tracker](https://www.figma.com/community/widget/1714155276466300113) on Figma Community · source in [`prediction-tracker`](plugins/figma/prediction-tracker): lock a usability test prediction before session 1, record results, see Met or Not met |
 | **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [WCAG 2.2 AA criteria](docs/wcag-2.2-aa.md) · [Changelog](CHANGELOG.md) |
 
 ## Using the Figma kit from Community
