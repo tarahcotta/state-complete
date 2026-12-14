@@ -5,7 +5,9 @@ A neutral, platform-agnostic design system in which every component ships every 
 | | |
 |---|---|
 | **Figma kit** | [State-Complete Components Kit](https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit) on Figma Community: 60+ component sets, state matrices with guidance, 4 page examples, 57 icons |
-| **Figma a11y kit** | [A11y Annotations Kit](https://www.figma.com/design/tf3dtFoN32NlpTlZRlAnV8): pins, spec cards, heading tags and landmark regions |
+| **Figma a11y kit** | [A11y Annotations Kit](https://www.figma.com/community/file/1714061036849737376/a11y-annotations-kit): pins, spec cards, heading tags and landmark regions |
+| **HCI laws** | [HCI Laws Reference](https://www.figma.com/community/file/1714108171789452010/hci-laws-reference): 19 laws in 5 groups, each with its evidence, a diagram, how to design for it and where it shows up in this kit |
+| **Research boards (FigJam)** | [Heuristic Evaluation Board](https://www.figma.com/community/file/1714063056378856103): Nielsen's 10 heuristics, severity, fix-first table · [Usability Test Synthesis Board](https://www.figma.com/community/file/1714087993026211524): study plan with predictions, session notes, affinity map, findings to fixes |
 | **Tokens** | [`tokens/tokens.json`](tokens/tokens.json) → [`tokens/tokens.css`](tokens/tokens.css) |
 | **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal, Table, ButtonGroup |
 | **Code Connect** | [`packages/react/code-connect`](packages/react/code-connect): Figma → React mappings for Dev Mode (Figma Organization and Enterprise plans) |

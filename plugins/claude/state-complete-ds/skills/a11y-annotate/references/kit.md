@@ -1,6 +1,6 @@
 # A11y Annotations Kit — Figma components
 
-Source file: https://www.figma.com/design/tf3dtFoN32NlpTlZRlAnV8 (pages: Cover, How to use, Annotations, Example)
+Kit: https://www.figma.com/community/file/1714061036849737376/a11y-annotations-kit (Figma Community; work in the user's duplicate, which has the same pages: Cover, How to use, Annotations, Example)
 
 | Component | Type | Properties |
 |---|---|---|
