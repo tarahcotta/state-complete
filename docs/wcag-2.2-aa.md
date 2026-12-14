@@ -227,9 +227,9 @@ Baseline: every interactive component.
 
 Baseline: every interactive component.
 
-- **1.3.1 Info and Relationships (A):** Header cells use th with scope; the table has a caption or aria-label.
+- **1.3.1 Info and Relationships (A):** Wide and Scroll: header cells use th with scope, and the table has a caption or aria-label. Stacked: a list (ul/li) where every field keeps its label.
 - **4.1.2 Name, Role, Value (A):** Sortable headers are buttons and expose aria-sort.
-- **1.4.10 Reflow (AA):** At 320px the table scrolls inside its own focusable, labeled region; the page doesn’t scroll sideways.
+- **1.4.10 Reflow (AA):** Under 640px use Scroll (the table scrolls inside its own focusable, labeled region) or Stacked (each row becomes a card); the page never scrolls sideways.
 - **4.1.3 Status Messages (AA):** Filter and sort results are announced (“24 rows”).
 
 ### Grid list

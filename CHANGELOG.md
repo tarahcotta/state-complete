@@ -14,6 +14,10 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - CI: `scripts/test-wcag-sync.mjs` tests the compare logic; `scripts/check-figma-wcag.mjs` reads the live Figma file when a `FIGMA_TOKEN` secret is set (skipped otherwise). When Figma differs it warns on pull requests, warns once on the push to `main` that changed the JSON, and fails any other push to `main`; the job summary says which case applied and why.
 - First run against the live file: all 39 component sections matched; the reference page had 24 hand-written differences and was rebuilt from the JSON.
 
+### Table
+- Figma: narrow layouts as a new `Layout` property. **Scroll** keeps the columns and scrolls inside a labeled region, with the identifying column visible, the next one peeking in, an edge shadow (works in Light and Dark) and a note naming the hidden columns. **Stacked** turns each row into a card that keeps every field, its label, the checkbox and the row actions. The state matrix says when to use each: Scroll for comparing across rows, Stacked for acting on one item at a time. Variant count is now 319.
+- WCAG rules for Table cover both layouts (1.3.1, 1.4.10).
+
 ### Calendar
 - Figma: date-range steps as a new `Step` property (Start picked, Preview, Start reset, End missing, Complete) and three day states (Range start, Range end, Range preview). A click earlier than the start becomes the new start and the summary says so; Continue stays enabled and End missing explains what's needed. Variant count is now 317.
 
