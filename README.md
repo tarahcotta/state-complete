@@ -14,9 +14,8 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
-| **Figma plugins** | [`annotation-placer`](plugins/figma/annotation-placer): places a11y annotations on any design · [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` |
-| **Heuristic Review plugin** | [`heuristic-review`](plugins/figma/heuristic-review): pin evaluation findings on layers, check coverage, export to the board; solo or team with independent ratings |
-| **Widget (FigJam and Design)** | [`prediction-tracker`](plugins/figma/prediction-tracker) (in review for Figma Community): lock a usability test prediction before session 1, record results, see Met or Not met |
+| **Figma plugins** | [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` · [`state-coverage-checker`](plugins/figma/state-coverage-checker): checks components against State-Complete's state conventions (not yet published) |
+| **More Figma plugins** | Heuristic Review, Prediction Tracker, A11y Annotation Placer, Loop Doctor and Contrast in Context are in [tarahcotta/figma-plugins](https://github.com/tarahcotta/figma-plugins) |
 | **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [WCAG 2.2 AA criteria](docs/wcag-2.2-aa.md) · [Changelog](CHANGELOG.md) |
 
 ## Using the Figma kit from Community
@@ -63,9 +62,9 @@ Pick tokens by role, not by color. The [brand book](docs/brand-book.md) has the 
 
 After that, Claude uses the system whenever it builds or reviews UI. `/state-audit` lists missing states, and `/a11y-annotate` writes accessibility hand-off annotations.
 
-## Run the Figma plugin
+## Run the Figma plugins
 
-Figma desktop app → **Plugins → Development → Import plugin from manifest…** → `plugins/figma/annotation-placer/manifest.json`.
+Figma desktop app → **Plugins → Development → Import plugin from manifest…** → `plugins/figma/token-sync/manifest.json` or `plugins/figma/state-coverage-checker/manifest.json`. The A11y Annotation Placer, which places annotations from the [A11y Annotations Kit](https://www.figma.com/community/file/1714061036849737376/a11y-annotations-kit), is now in [figma-plugins](https://github.com/tarahcotta/figma-plugins/tree/main/annotation-placer).
 
 ## Sources of truth
 
