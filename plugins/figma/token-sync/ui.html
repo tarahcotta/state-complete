@@ -1,29 +1,41 @@
 <style>
   :root { color-scheme: light dark; }
+  /* Figma's light secondary-text token (rgba(0,0,0,.5)) is 3.9:1 on white, too low for 12 px text. #616161 is 6.2:1. */
+  :root { --text2: var(--figma-color-text-secondary, #616161); }
+  /* Figma's light danger (#dc3412) is 4.2:1 on the grey status box, and its success green (#009951) is 3.6:1 on white. */
+  :root { --danger-text: var(--figma-color-text-danger, #b42318); --success-text: var(--figma-color-text-success, #067647); }
+  html.figma-light { --text2: #616161; --danger-text: #b42318; --success-text: #067647; }
+  /* White on Figma's brand blue is 3.0:1 (light) and 3.5:1 (dark). This fixed blue is 6.4:1 behind white text in both themes. */
+  :root { --fill: #0B5CC0; --fill-hover: #094C9F; }
   * { box-sizing: border-box; }
   body { margin: 0; padding: 16px; font: 12px/16px Inter, system-ui, sans-serif; color: var(--figma-color-text); background: var(--figma-color-bg); }
   h1 { font-size: 13px; line-height: 20px; margin: 0 0 4px; }
-  .hint { margin: 0 0 12px; color: var(--figma-color-text-secondary); }
+  .hint { margin: 0 0 12px; color: var(--text2); }
   label.block { display: block; font-weight: 600; margin-bottom: 6px; }
   textarea { width: 100%; height: 110px; resize: vertical; padding: 8px; font: 11px/15px ui-monospace, Menlo, monospace; color: inherit; background: var(--figma-color-bg-secondary); border: 1px solid var(--figma-color-border-strong); border-radius: 6px; }
   .row { display: flex; gap: 8px; align-items: center; margin: 8px 0 14px; flex-wrap: wrap; }
   button { min-height: 32px; padding: 0 12px; font: inherit; font-weight: 500; border-radius: 6px; border: 1px solid var(--figma-color-border-strong); background: var(--figma-color-bg); color: var(--figma-color-text); cursor: pointer; }
-  button.primary { background: var(--figma-color-bg-brand); color: var(--figma-color-text-onbrand); border-color: transparent; }
-  button.danger { background: var(--figma-color-bg-danger); color: var(--figma-color-text-ondanger); border-color: transparent; }
-  button:hover { filter: brightness(0.96); }
+  /* No red buttons: nothing here deletes anything, so red would contradict the help text. */
+  button.primary { background: var(--fill); color: #fff; border-color: transparent; }
+  button:hover { background: var(--figma-color-bg-hover); }
+  button.primary:hover { background: var(--fill-hover); }
+  textarea[aria-invalid="true"] { border-color: var(--figma-color-border-danger-strong, #dc2626); box-shadow: inset 0 0 0 1px var(--figma-color-border-danger-strong, #dc2626); }
+  .field-err { margin: 4px 0 0; font-weight: 600; color: var(--danger-text); }
+  .field-err:empty { display: none; }
   button[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--figma-color-border-brand-strong); outline-offset: 2px; }
   fieldset { border: 1px solid var(--figma-color-border); border-radius: 8px; padding: 10px 12px; margin: 0 0 12px; }
   legend { font-weight: 600; padding: 0 4px; }
-  #status { min-height: 20px; margin: 4px 0 8px; color: var(--figma-color-text-secondary); }
-  #status.error { color: var(--figma-color-text-danger); }
-  #status.ok { color: var(--figma-color-text-success); }
+  #status { min-height: 20px; margin: 4px 0 8px; color: var(--text2); }
+  #status.error { color: var(--danger-text); }
+  #status.ok { color: var(--success-text); }
   table { width: 100%; border-collapse: collapse; font-size: 11px; }
   th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--figma-color-border); vertical-align: top; }
-  th { font-weight: 600; color: var(--figma-color-text-secondary); }
+  th { font-weight: 600; color: var(--text2); }
   .kind { font-weight: 600; white-space: nowrap; }
   .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; border: 1px solid var(--figma-color-border-strong); vertical-align: -1px; margin-right: 4px; }
   #results { max-height: 220px; overflow: auto; }
+  input[type="file"] { max-width: 100%; }
   ul.log { margin: 0; padding-left: 16px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
@@ -33,11 +45,12 @@
   <p class="hint">Keeps this file's variables and text styles in step with <code>tokens/tokens.json</code>. Usage notes, fonts and shadows live only in the JSON and are always kept.</p>
 
   <label class="block" for="json">tokens.json from the repo</label>
-  <textarea id="json" spellcheck="false" aria-describedby="jsonHelp" placeholder='{ "name": "State-Complete Components", "color": { … } }'></textarea>
+  <p class="hint" id="jsonHelp" style="margin:0 0 6px">Paste the contents of tokens/tokens.json, or choose the file below. It's remembered between runs.</p>
+  <textarea id="json" spellcheck="false" aria-describedby="jsonHelp jsonErr" placeholder='Paste tokens/tokens.json here, for example { "name": "State-Complete Components", "color": { … } }'></textarea>
+  <p class="field-err" id="jsonErr"></p>
   <div class="row">
     <label for="file" class="sr">Choose tokens.json</label>
     <input type="file" id="file" accept=".json,application/json">
-    <span class="hint" id="jsonHelp" style="margin:0">Remembered between runs.</span>
   </div>
 
   <fieldset>
@@ -51,7 +64,7 @@
     <legend>Code changed → update Figma</legend>
     <div class="row" style="margin:0">
       <button id="preview">Preview import</button>
-      <button class="danger" id="apply" aria-disabled="true" aria-describedby="applyHelp">Apply to Figma</button>
+      <button class="primary" id="apply" aria-disabled="true" aria-describedby="applyHelp">Apply to Figma</button>
     </div>
     <p class="hint" id="applyHelp" style="margin:6px 0 0">Preview first. Nothing is deleted; colors that match a palette swatch stay linked to it.</p>
   </fieldset>
@@ -61,13 +74,13 @@
     <p class="hint" id="wcagInfo" style="margin:0 0 8px">Uses <code>a11y/wcag-2.2-aa.json</code> as of the last build of this plugin. Pull the repo and run <code>node scripts/build.mjs</code> first.</p>
     <div class="row" style="margin:0">
       <button id="wcagCompare">Compare criteria</button>
-      <button class="danger" id="wcagApply" aria-disabled="true" aria-describedby="wcagHelp">Rebuild changed sections</button>
+      <button class="primary" id="wcagApply" aria-disabled="true" aria-describedby="wcagHelp">Rebuild changed sections</button>
     </div>
     <p class="hint" id="wcagHelp" style="margin:6px 0 0">Compare first. Only sections that differ from the JSON are rebuilt: the WCAG 2.2 AA page and each component's “Passes WCAG 2.2 AA when” section. Edit the rules in the JSON, not in Figma.</p>
   </fieldset>
 
   <div id="status" role="status" aria-live="polite"></div>
-  <div id="results" tabindex="0" aria-label="Results"></div>
+  <div id="results" role="region" tabindex="0" aria-label="Results"></div>
 </main>
 
 <script>
@@ -93,13 +106,32 @@
     const a = document.createElement('a'); a.href = url; a.download = 'tokens.json'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  function invalidatePreview() { previewed = false; $('apply').setAttribute('aria-disabled', 'true'); }
+  function invalidatePreview() { previewed = false; $('apply').setAttribute('aria-disabled', 'true'); clearJsonError(); }
+  function clearJsonError() { $('json').removeAttribute('aria-invalid'); $('jsonErr').textContent = ''; }
+  // Check the JSON here, so the error sits next to the box and says which line, instead of a raw parser message at the bottom.
+  function jsonOk({ required }) {
+    const t = $('json').value;
+    if (!t.trim()) {
+      if (!required) return true;
+      return jsonError('Paste tokens.json first, or choose the file below.');
+    }
+    try { JSON.parse(t); return true; } catch (e) {
+      const msg = String(e && e.message || e);
+      const pos = /position (\d+)/.exec(msg), ln = /line (\d+)/.exec(msg);
+      const line = ln ? +ln[1] : pos ? t.slice(0, +pos[1]).split('\n').length : 0;
+      return jsonError(`This isn't valid JSON${line ? ` (line ${line})` : ''}. Look for a missing comma or quote, or an extra bracket, near there.`);
+    }
+  }
+  function jsonError(text) {
+    $('json').setAttribute('aria-invalid', 'true'); $('jsonErr').textContent = text;
+    $('results').innerHTML = ''; status('Nothing was compared or changed.', 'error'); $('json').focus(); return false;
+  }
 
   $('file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; $('json').value = await f.text(); invalidatePreview(); status(`Loaded ${f.name}.`); });
   $('json').addEventListener('input', invalidatePreview);
-  $('compare').addEventListener('click', () => { status('Comparing…'); send('compare'); });
-  $('export').addEventListener('click', () => { status('Exporting…'); send('export'); });
-  $('preview').addEventListener('click', () => { status('Checking what would change…'); lastJson = $('json').value; send('preview-import'); });
+  $('compare').addEventListener('click', () => { if (!jsonOk({ required: true })) return; $('results').innerHTML = ''; status('Comparing…'); send('compare'); });
+  $('export').addEventListener('click', () => { if (!jsonOk({ required: false })) return; $('results').innerHTML = ''; status('Exporting…'); send('export'); });
+  $('preview').addEventListener('click', () => { if (!jsonOk({ required: true })) return; $('results').innerHTML = ''; status('Checking what would change…'); lastJson = $('json').value; send('preview-import'); });
   $('apply').addEventListener('click', () => {
     if (!previewed || $('json').value !== lastJson) { status('Preview the import first, so you can see what will change in Figma.', 'error'); $('preview').focus(); return; }
     status('Applying…'); send('apply-import');
@@ -121,7 +153,8 @@
   window.onmessage = e => {
     const m = e.data.pluginMessage; if (!m) return;
     if (m.type === 'restore' && m.json) $('json').value = m.json;
-    if (m.type === 'error') status(m.message, 'error');
+    // A failed run must not leave the previous run's table under the new error.
+    if (m.type === 'error') { status(m.message, 'error'); $('results').innerHTML = ''; }
     if (m.type === 'restore' && m.wcag) $('wcagInfo').innerHTML = `Uses <code>a11y/wcag-2.2-aa.json</code> as of the last build of this plugin (${m.wcag.criteria} criteria, ${m.wcag.components} components). Pull the repo and run <code>node scripts/build.mjs</code> first.`;
     if (m.type === 'wcag-diff') {
       wcagCompared = m.changes.length > 0; $('wcagApply').setAttribute('aria-disabled', wcagCompared ? 'false' : 'true');
