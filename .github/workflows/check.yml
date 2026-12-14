@@ -71,6 +71,14 @@ jobs:
           FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_TOKEN }}
         working-directory: packages/react
         run: npx figma connect publish --skip-update-check --exit-on-unreadable-files
+      - name: Prediction Tracker widget (typecheck, logic tests, code.js up to date)
+        working-directory: plugins/figma/prediction-tracker
+        run: |
+          npm i --no-save --no-audit --no-fund esbuild@0.24 typescript@5 @figma/widget-typings @figma/plugin-typings
+          npx tsc -p tsconfig.json
+          node test-logic.mjs
+          node build.mjs
+          git diff --exit-code code.js || (echo "::error::Run 'node plugins/figma/prediction-tracker/build.mjs' and commit code.js." && exit 1)
       - name: JavaScript syntax
         run: |
           node --check packages/react/src/bundle.js

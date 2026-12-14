@@ -4,6 +4,9 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### FigJam widget
+- New **Prediction Tracker** (`plugins/figma/prediction-tracker`). Check tasks: set a prediction (*At least 4 of 5 pass without help*) and a decision, then lock it before session 1; locking stamps the time and name and makes it read-only. Record Pass, Pass with help, Fail or No-show per participant; the verdict decides early when the rest can't change it. Explore tasks lock a question and just count. Posts a result sticky for Findings to fixes. CI typechecks it, tests the verdict logic and checks `code.js` is built.
+
 ### React
 - Bug: in Table's Scroll layout, tabbing to a cell could leave it under the sticky columns or against the container edge, hiding or clipping its focus ring. Focus now scrolls the cell clear of both.
 - Code Connect mappings for all 14 React components (19 mappings, including the four Modal types and the Tab and Button group items) in `packages/react/code-connect/`. CI parses them on every run and checks each Figma property and option they use against the live file, so renaming a variant in Figma fails the build. Publishing to Dev Mode needs a Figma Organization or Enterprise plan; it switches on with the repository variable `CODE_CONNECT_PUBLISH`. Until then, each component's Figma description carries a React example, the property-to-prop mapping and a link to its doc.
