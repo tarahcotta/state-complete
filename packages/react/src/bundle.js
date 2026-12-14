@@ -1,4 +1,4 @@
-/* @ds-bundle: {"format":4,"namespace":"StateKit","components":[{"name":"Button"},{"name":"TextField"},{"name":"Checkbox"},{"name":"Toggle"},{"name":"Badge"},{"name":"Alert"},{"name":"Tabs"},{"name":"Card"},{"name":"Icon"},{"name":"Select"},{"name":"Combobox"},{"name":"Modal"},{"name":"Table"}]} */
+/* @ds-bundle: {"format":4,"namespace":"StateKit","components":[{"name":"Button"},{"name":"TextField"},{"name":"Checkbox"},{"name":"Toggle"},{"name":"Badge"},{"name":"Alert"},{"name":"Tabs"},{"name":"Card"},{"name":"Icon"},{"name":"Select"},{"name":"Combobox"},{"name":"Modal"},{"name":"Table"},{"name":"ButtonGroup"}]} */
 (function () {
   var React = window.React;
   var h = React.createElement;
@@ -422,5 +422,65 @@
     return h('div', { ref: wrap, className: cx('sk-table-wrap', 'is-' + layout) }, body, live);
   }
 
-  window.StateKit = { Button: Button, TextField: TextField, Checkbox: Checkbox, Toggle: Toggle, Badge: Badge, Alert: Alert, Tabs: Tabs, Card: Card, Icon: Icon, Select: Select, Combobox: Combobox, Modal: Modal, Table: Table };
+  /* ButtonGroup — a row of joined buttons.
+     type="single" (default): one choice, built as a radio group. Arrow keys move and select, Tab leaves. Selected shows weight.
+     type="multiple": independent toggles with aria-pressed, each in the Tab order. Selected shows a check plus weight.
+     Neighbors share a border, so state is drawn inside each item (inset ring), never on the border a neighbor paints over. */
+  function ButtonGroup(props) {
+    var multi = props.type === 'multiple';
+    var options = props.options || [];
+    var indicator = props.indicator || (multi ? 'check' : 'weight');
+    if (!multi && indicator === 'check') {
+      if (window.console) console.warn('StateKit ButtonGroup: indicator="check" suggests several can be on; single-choice groups use weight.');
+      indicator = 'weight';
+    }
+    var controlled = props.value !== undefined;
+    var st = React.useState(props.defaultValue !== undefined ? props.defaultValue : (multi ? [] : null));
+    var value = controlled ? props.value : st[0];
+    var refs = React.useRef([]);
+    var id = useId();
+    function isOn(v) { return multi ? (value || []).indexOf(v) !== -1 : value === v; }
+    function set(next, opt) { if (!controlled) st[1](next); if (props.onChange) props.onChange(next, opt); }
+    function press(opt) {
+      if (opt.disabled) return;
+      if (multi) { var cur = (value || []).slice(); var i = cur.indexOf(opt.value); if (i === -1) cur.push(opt.value); else cur.splice(i, 1); set(cur, opt); }
+      else if (value !== opt.value) set(opt.value, opt);
+    }
+    var enabled = options.map(function (o, i) { return o.disabled ? -1 : i; }).filter(function (i) { return i !== -1; });
+    var selIndex = -1; options.forEach(function (o, i) { if (!multi && isOn(o.value) && !o.disabled) selIndex = i; });
+    var tabStop = selIndex !== -1 ? selIndex : enabled[0];
+    function onKey(e, i) {
+      if (multi) return;
+      var k = e.key, pos = enabled.indexOf(i), n = enabled.length, next = null;
+      if (pos === -1 || !n) return;
+      if (k === 'ArrowRight' || k === 'ArrowDown') next = enabled[(pos + 1) % n];
+      else if (k === 'ArrowLeft' || k === 'ArrowUp') next = enabled[(pos - 1 + n) % n];
+      else if (k === 'Home') next = enabled[0];
+      else if (k === 'End') next = enabled[n - 1];
+      else if (k === ' ' || k === 'Enter') { e.preventDefault(); press(options[i]); return; }
+      if (next === null) return;
+      e.preventDefault(); press(options[next]); if (refs.current[next]) refs.current[next].focus();
+    }
+    var labelId = id + '-l';
+    return h('div', { className: cx('sk-bgroup-wrap', props.fill && 'sk-bgroup-wrap--fill', props.className) },
+      props.labelHidden ? null : h('span', { id: labelId, className: 'sk-bgroup__label' }, props.label),
+      h('div', {
+        role: multi ? 'group' : 'radiogroup', className: cx('sk-bgroup', props.fill && 'sk-bgroup--fill'),
+        'aria-labelledby': props.labelHidden ? undefined : labelId, 'aria-label': props.labelHidden ? props.label : undefined
+      },
+        options.map(function (o, i) {
+          var on = isOn(o.value);
+          var a = multi ? { 'aria-pressed': on ? 'true' : 'false' } : { role: 'radio', 'aria-checked': on ? 'true' : 'false', tabIndex: i === tabStop ? 0 : -1 };
+          return h('button', Object.assign({
+            key: o.value, type: 'button', disabled: o.disabled || undefined,
+            ref: function (el) { refs.current[i] = el; },
+            className: cx('sk-bgroup__item', on && 'is-selected'),
+            onClick: function () { press(o); }, onKeyDown: function (e) { onKey(e, i); }
+          }, a),
+            indicator === 'check' && on ? h(Icon, { name: 'check', className: 'sk-bgroup__check' }) : null,
+            h('span', { className: 'sk-bgroup__text', 'data-text': textOf(o.label) }, o.label));
+        })));
+  }
+
+  window.StateKit = { Button: Button, TextField: TextField, Checkbox: Checkbox, Toggle: Toggle, Badge: Badge, Alert: Alert, Tabs: Tabs, Card: Card, Icon: Icon, Select: Select, Combobox: Combobox, Modal: Modal, Table: Table, ButtonGroup: ButtonGroup };
 })();

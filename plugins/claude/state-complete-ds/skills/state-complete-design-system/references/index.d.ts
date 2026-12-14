@@ -245,3 +245,34 @@ export interface TableProps<Row = any> {
   narrowLayout?: 'scroll' | 'stacked';
 }
 export declare function Table<Row = any>(props: TableProps<Row>): JSX.Element;
+
+export interface ButtonGroupOption { value: string; label: string; disabled?: boolean; }
+interface ButtonGroupBase {
+  /** Names the group. Shown above it unless labelHidden. */
+  label: string;
+  labelHidden?: boolean;
+  options: ButtonGroupOption[];
+  /** Items share the container width equally. Use with Check in tight spaces so turning items on doesn't widen the group. */
+  fill?: boolean;
+  className?: string;
+}
+export interface ButtonGroupSingleProps extends ButtonGroupBase {
+  /** One choice. Built as a radiogroup: arrow keys move and select, Tab leaves. Default. */
+  type?: 'single';
+  value?: string | null;
+  defaultValue?: string | null;
+  /** Single choice always shows weight; 'check' is ignored with a console warning (a check suggests several can be on). */
+  indicator?: 'weight';
+  onChange?: (value: string, option: ButtonGroupOption) => void;
+}
+export interface ButtonGroupMultipleProps extends ButtonGroupBase {
+  /** Independent toggles with aria-pressed, each in the Tab order. */
+  type: 'multiple';
+  value?: string[];
+  defaultValue?: string[];
+  /** Default 'check'. */
+  indicator?: 'check' | 'weight';
+  onChange?: (value: string[], option: ButtonGroupOption) => void;
+}
+export type ButtonGroupProps = ButtonGroupSingleProps | ButtonGroupMultipleProps;
+export declare function ButtonGroup(props: ButtonGroupProps): JSX.Element;

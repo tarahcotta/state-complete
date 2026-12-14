@@ -13,6 +13,7 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 ### React
 - New components: **Select** (native), **Combobox** (WAI-ARIA 1.2, filtering, announced result count), **Modal** (native `<dialog>`, focus wraps and returns, scroll lock) and **Table** (sorting with `aria-sort` and an announcement, selection with a mixed select-all, loading and empty states, and the Scroll and Stacked narrow layouts chosen by container width). Types in `index.d.ts`, docs in `docs/components/`.
 - Button, TextField, Checkbox, Toggle and Tabs use the size tokens. **Changed:** at md, Button and TextField are now 40px (were 36) and Tab is 44px (was 40), matching Figma. Check fixed-height layouts around them.
+- New **ButtonGroup**: `type="single"` is a radiogroup (arrow keys select, disabled items skipped) with the weight indicator; `type="multiple"` is a set of `aria-pressed` toggles with a check. Same shared-border rule as Figma: state is drawn inside each item, and the bold width is reserved so selecting never shifts the group. `fill` gives equal widths. A single-choice group refuses the check indicator.
 - `packages/react/test/`: browser tests in Chrome for sizes, keyboard and focus behavior, both Table layouts, and axe-core WCAG 2.2 AA in Light and Dark. Run in CI.
 - Tabs scroll horizontally on narrow screens instead of widening the page; the focus ring is inset so scrolling can't clip it; arrow keys scroll the focused tab into view.
 

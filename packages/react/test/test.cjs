@@ -51,6 +51,32 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await cb.press('Escape'); ok((await cb.getAttribute('aria-expanded')) === 'false', 'Combobox: first Esc closes');
   await cb.press('Escape'); ok((await page.textContent('#city-out')) === 'null' && (await cb.inputValue()) === '', 'Combobox: second Esc clears');
 
+
+  // ---- ButtonGroup
+  ok(await page.evaluate(() => { const g = document.querySelector('#bg-single [role="radiogroup"]'); return g && document.getElementById(g.getAttribute('aria-labelledby')).textContent === 'Range' && g.querySelectorAll('[role="radio"]').length === 4; }), 'ButtonGroup single: radiogroup named by its label, items are radios');
+  ok(await page.evaluate(() => [...document.querySelectorAll('#bg-single [role="radio"]')].map(b => b.tabIndex).join() === '-1,0,-1,-1'), 'ButtonGroup single: only the selected item is in the Tab order');
+  const widthsBefore = await page.evaluate(() => [...document.querySelectorAll('#bg-single button')].map(b => b.getBoundingClientRect().width));
+  await page.focus('#bg-single [aria-checked="true"]'); await page.keyboard.press('ArrowRight');
+  ok((await page.textContent('#bg-out')) === 'year' && await page.evaluate(() => document.activeElement.textContent === 'Year'), 'ButtonGroup single: ArrowRight skips the disabled item, selects and focuses the next');
+  await page.keyboard.press('ArrowRight'); ok((await page.textContent('#bg-out')) === 'day', 'ButtonGroup single: arrows wrap around');
+  const widthsAfter = await page.evaluate(() => [...document.querySelectorAll('#bg-single button')].map(b => b.getBoundingClientRect().width));
+  ok(widthsBefore.every((w, i) => Math.abs(w - widthsAfter[i]) < 0.5), `ButtonGroup: selecting never changes item widths (${widthsBefore.map(Math.round)} → ${widthsAfter.map(Math.round)})`);
+  ok(await page.evaluate(() => getComputedStyle(document.querySelector('#bg-single .is-selected')).fontWeight === '600' && !document.querySelector('#bg-single .sk-bgroup__check')), 'ButtonGroup single: selected shows 600 weight, no check');
+  const ring = await page.evaluate(() => { const b = document.querySelector('#bg-single .is-selected'); const n = b.nextElementSibling; const r = b.getBoundingClientRect(), s = n.getBoundingClientRect(); return { overlap: Math.round(r.right - s.left), shadow: getComputedStyle(b).boxShadow, border: getComputedStyle(b).borderRightColor === getComputedStyle(n).borderLeftColor }; });
+  ok(ring.overlap === 1 && /inset/.test(ring.shadow) && ring.border, 'ButtonGroup: neighbors share a 1px border of the same color; selection is an inset ring');
+  await page.keyboard.press('Tab'); 
+  ok(await page.evaluate(() => !document.activeElement.closest('#bg-single')), 'ButtonGroup single: Tab leaves the group');
+  const multi = page.locator('#bg-multi button');
+  ok(await page.evaluate(() => { const g = document.querySelector('#bg-multi [role="group"]'); return g && [...g.querySelectorAll('button')].every(b => b.hasAttribute('aria-pressed') && b.tabIndex === 0); }), 'ButtonGroup multiple: group of toggle buttons, each in the Tab order');
+  await multi.nth(1).click();
+  ok((await page.textContent('#bgm-out')) === 'bold,italic' && (await multi.nth(1).getAttribute('aria-pressed')) === 'true', 'ButtonGroup multiple: pressing turns one on without turning others off');
+  ok((await page.locator('#bg-multi .sk-bgroup__check').count()) === 2, 'ButtonGroup multiple: on items show a check');
+  await multi.nth(0).press('Space'); ok((await page.textContent('#bgm-out')) === 'italic', 'ButtonGroup multiple: Space toggles off');
+  await page.focus('#bg-multi button:nth-child(3)');
+  const fr = await page.evaluate(() => { const b = document.activeElement; const prev = b.previousElementSibling; return { shadow: getComputedStyle(b).boxShadow, inside: true, w: b.getBoundingClientRect().width }; });
+  ok(/inset/.test(fr.shadow) && (fr.shadow.match(/inset/g) || []).length === 2, 'ButtonGroup: focus ring is drawn inside the item (2px ring + 1px gap)');
+  ok(await page.evaluate(() => { const g = document.querySelector('#bg-fill [role="radiogroup"]'); const bs = g.querySelectorAll('button'); return g.getAttribute('aria-label') === 'View' && Math.abs(bs[0].getBoundingClientRect().width - bs[1].getBoundingClientRect().width) < 1 && Math.round(g.getBoundingClientRect().width) === 320; }), 'ButtonGroup fill: equal widths across the container, hidden label kept as aria-label');
+
   // ---- Modal
   const trigger = page.locator('.open-modal'); await trigger.click(); await page.waitForTimeout(100);
   ok(await page.evaluate(() => document.querySelector('dialog.sk-modal').open), 'Modal: opens as a dialog');

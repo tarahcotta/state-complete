@@ -43,6 +43,6 @@ Use only glyphs from icons.json at 16 (default) or 24 (stroke 2). Decorative nex
 Controls come in four sizes set by a container attribute, not per component: `data-size="sm"` (dense tools), default md, `"lg"`, `"touch"` (phones: 44px targets, 16px input text). Pick one per region; don't mix sizes inside a form. In Figma it's the **Size** variable mode on the frame.
 
 ## Components that exist only in Figma
-Button group, Avatar, Dropdown, Textarea, Radio group, Action panel, Form layout, Sign-in form, Password reset, Data list, Grid list, Feed, Description list, Stats, Calendar, Notification, Drawer, Breadcrumbs, Pagination, Progress/Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Layout primitives, App shell. When building one of these in code, follow the tokens and rules above, and say that it's a new implementation and not from the bundle.
+Avatar, Dropdown, Textarea, Radio group, Action panel, Form layout, Sign-in form, Password reset, Data list, Grid list, Feed, Description list, Stats, Calendar, Notification, Drawer, Breadcrumbs, Pagination, Progress/Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Layout primitives, App shell. When building one of these in code, follow the tokens and rules above, and say that it's a new implementation and not from the bundle.
 
 Figma source: https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ · Published system: https://claude.ai/artifact/NZzaEoEvPEpBEngPCsczpq

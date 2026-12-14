@@ -116,7 +116,7 @@ Re-theme by changing token values, never component CSS:
 4. Re-run a contrast check in both themes before shipping.
 
 ## Components here
-Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal and Table: live React on `window.StateKit`, with all states in each preview.
+Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal, Table and ButtonGroup: live React on `window.StateKit`, with all states in each preview.
 
 ## Not synced
 - **Remaining Figma components**, still designed in Figma only: Button group, Avatar, Dropdown, Textarea, Radio group, Select, Combobox, Action panel, Form layout, Sign-in form, Password reset, Data list, Table, Grid list, Feed, Description list, Stats, Calendar, Notification, Modal dialog, Drawer, Breadcrumbs, Pagination, Progress bar and Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Divider, List container, Media object, Container, App shell.

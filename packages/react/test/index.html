@@ -40,6 +40,13 @@ function ModalDemo() {
       footer: [h(K.Button, { key: 'c', variant: 'secondary', onClick: function () { o[1](false); } }, 'Cancel'), h(K.Button, { key: 'd', variant: 'danger', onClick: function () { o[1](false); } }, 'Delete project')] },
       h(K.TextField, { label: 'Type the project name to confirm', autoComplete: 'off' })));
 }
+function BGDemo() {
+  var v = React.useState('week'); var f = React.useState(['bold']);
+  return h('div', { className: 'row' },
+    h('div', { id: 'bg-single' }, h(K.ButtonGroup, { label: 'Range', value: v[0], onChange: function (x) { v[1](x); }, options: [{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month', disabled: true }, { value: 'year', label: 'Year' }] }), h('p', { id: 'bg-out' }, v[0])),
+    h('div', { id: 'bg-multi' }, h(K.ButtonGroup, { label: 'Text style', type: 'multiple', value: f[0], onChange: function (x) { f[1](x); }, options: [{ value: 'bold', label: 'Bold' }, { value: 'italic', label: 'Italic' }, { value: 'underline', label: 'Underline' }] }), h('p', { id: 'bgm-out' }, f[0].join(','))),
+    h('div', { id: 'bg-fill', style: { width: 320 } }, h(K.ButtonGroup, { label: 'View', labelHidden: true, fill: true, defaultValue: 'list', options: [{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }] })));
+}
 function App() {
   var tz = React.useState('');
   var city = React.useState(null);
@@ -56,6 +63,7 @@ function App() {
     h('section', null, h('h2', { className: 'heading-s' }, 'Select and Combobox'), h('div', { className: 'row' },
       h('div', { style: { width: 320 } }, h(K.Select, { label: 'Time zone', placeholder: 'Choose a time zone', value: tz[0], onChange: function (v) { tz[1](v); }, helper: 'Used for due dates.', options: [{ value: 'den', label: 'Denver (UTC−7)' }, { value: 'nyc', label: 'New York (UTC−5)' }, { value: 'lon', label: 'London (UTC+0)' }] }), h('p', { id: 'tz-out' }, tz[0])),
       h('div', { style: { width: 320 } }, h(K.Combobox, { label: 'City', placeholder: 'Search cities', value: city[0], onChange: function (v) { city[1](v); }, helper: 'Type to filter.', options: [{ value: 'cal', label: 'Calgary' }, { value: 'cai', label: 'Cairo' }, { value: 'den', label: 'Denver', description: 'Colorado' }, { value: 'dub', label: 'Dublin' }, { value: 'lis', label: 'Lisbon' }] }), h('p', { id: 'city-out' }, String(city[0]))))),
+    h('section', null, h('h2', { className: 'heading-s' }, 'Button group'), h(BGDemo)),
     h('section', null, h('h2', { className: 'heading-s' }, 'Modal'), h(ModalDemo)),
     h('section', null, h('h2', { className: 'heading-s' }, 'Table, wide'), h(TableDemo, { id: 't-wide', width: 900 })),
     h('section', null, h('h2', { className: 'heading-s' }, 'Table, narrow scroll'), h(TableDemo, { id: 't-scroll', width: 360, narrow: 'scroll' })),
