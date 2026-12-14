@@ -47,7 +47,7 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - Responsive pass, checked by resizing all 310 variants to 70% and 160%: 23 fixed children now Fill, 39 long texts wrap, Select/Combobox values truncate, Breadcrumbs wrap, Pagination spreads, Steps share the width, and progress fill scales with the track.
 - Bug: Combobox options were 2px wider than their list.
 - Minimum widths: Sign-in and Password reset 280, Calendar, Table, Pagination.
-- Bug: the Button group focus ring was cut off on the right, because the next item (overlapping by 1px so borders merge) painted over it. The ring is now inset: 2px focus color inside the border plus a 1px gap, so neighbors can't cover it in any order.
+- Bug: Button group items overlap by 1px so neighbors share a border, and the next item painted over any state drawn on that edge: the focus ring and the Selected border lost their right side, and a Disabled item's lighter border broke the group outline. The shared border now never changes with state; Focus is a 2px inset ring with a 1px gap, Selected a 1px accent ring just inside the border, and Disabled dims only the label.
 
 ### Typography
 - Self-hosted fonts: Inter and Roboto Mono variable woff2 (latin + latin-ext) in `fonts/`, with their licenses. `tokens.css` declares `@font-face`; nothing loads from Google Fonts.
