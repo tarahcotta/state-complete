@@ -1,0 +1,5 @@
+{
+  "compilerOptions": { "jsx": "react-jsx", "strict": true, "module": "esnext", "moduleResolution": "bundler", "skipLibCheck": true, "noEmit": true,
+    "baseUrl": ".", "paths": { "@state-complete/react": ["src/index.d.ts"] } },
+  "include": ["code-connect/**/*.tsx", "src/index.d.ts"]
+}

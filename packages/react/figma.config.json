@@ -1,0 +1,22 @@
+{
+  "codeConnect": {
+    "parser": "react",
+    "include": [
+      "code-connect/**/*.figma.tsx",
+      "src/index.d.ts"
+    ],
+    "label": "React",
+    "importPaths": {
+      "src/index.d.ts": "@state-complete/react"
+    },
+    "documentUrlSubstitutions": {
+      "<KIT>": "https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ/State-Complete"
+    },
+    "paths": {
+      "@state-complete/react": [
+        "src/index.d.ts"
+      ]
+    },
+    "defaultBranch": "main"
+  }
+}

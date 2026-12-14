@@ -56,6 +56,21 @@ jobs:
           export CHROME_PATH="$(command -v google-chrome || command -v chromium)"
           node packages/react/test/test.cjs
           node packages/react/test/focus-audit.cjs
+      # Code Connect: parse on every run; check property names against Figma when the token is set.
+      # Publishing needs a Figma Organization or Enterprise plan. Once the file is on one, set the repository
+      # variable CODE_CONNECT_PUBLISH to "true" and every push to main publishes the mappings.
+      - name: Code Connect mappings
+        env:
+          FIGMA_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        run: |
+          npm i --no-save --no-audit --no-fund --prefix packages/react @figma/code-connect@1
+          node scripts/check-code-connect.mjs
+      - name: Publish Code Connect
+        if: github.event_name == 'push' && vars.CODE_CONNECT_PUBLISH == 'true'
+        env:
+          FIGMA_ACCESS_TOKEN: ${{ secrets.FIGMA_TOKEN }}
+        working-directory: packages/react
+        run: npx figma connect publish --skip-update-check --exit-on-unreadable-files
       - name: JavaScript syntax
         run: |
           node --check packages/react/src/bundle.js
