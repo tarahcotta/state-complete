@@ -4,6 +4,9 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Moved
+- Heuristic Review, Prediction Tracker, A11y Annotation Placer and Loop Doctor moved to [tarahcotta/figma-plugins](https://github.com/tarahcotta/figma-plugins), with their history, because they don't depend on the design system. Token Sync and State Coverage Checker stay here. `plugins/figma/heuristic-review` and `plugins/figma/prediction-tracker` keep a README pointing to the new home, because the published plugin and widget link there.
+
 ### Figma plugin
 - New **Heuristic Review** (`plugins/figma/heuristic-review`). Pin findings (heuristic, severity 0–4 with definitions, problem, fix) on the layer they're about. Coverage lists heuristics and screens with no findings. Export pastes into the Heuristic Evaluation Board's Severity counts and Fix first tables and as stickies. Solo: pins show as you go, and **Re-rate with fresh eyes** compares a second, blind rating with your first. Team: each evaluator sees only their own findings until everyone is done, then a reveal groups possible duplicates with every rating and marks spreads of 2+ to discuss. Findings are stored per evaluator, so simultaneous work never overwrites. CI typechecks it, tests the logic and checks `code.js` is built.
 
