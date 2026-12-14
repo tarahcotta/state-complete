@@ -1,0 +1,435 @@
+<!-- State Coverage Checker panel. Renders the view the main thread sends; every change goes back as a message.
+     Colors are State-Complete tokens (Light and Dark), picked by Figma's own theme class. -->
+<style>
+  :root {
+    --bg-canvas: #ffffff; --bg-surface: #f7f7f8; --bg-subtle: #eeeef0; --bg-accent: #4f46e5; --bg-accent-hover: #4338ca; --bg-accent-pressed: #3730a3;
+    --bg-accent-subtle: #e0e7ff; --bg-secondary-hover: #eeeef0; --bg-secondary-pressed: #e1e1e5; --bg-danger-subtle: #fee2e2; --bg-success-subtle: #dcfce7;
+    --bg-warning-subtle: #fef3c7; --bg-skeleton: #e1e1e5;
+    --text-primary: #18181b; --text-secondary: #52525b; --text-on-accent: #ffffff; --text-accent: #4f46e5; --text-danger: #b91c1c;
+    --text-success: #15803d; --text-warning: #92400e; --text-disabled: #a1a1aa;
+    --border-default: #71717a; --border-hover: #3f3f46; --border-subtle: #e1e1e5; --border-focus: #4f46e5; --border-disabled: #e1e1e5;
+    --focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #4f46e5;
+    --spacing-2xs: 2px; --spacing-xs: 4px; --spacing-sm: 8px; --spacing-md: 12px; --spacing-lg: 16px;
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px; --radius-full: 999px;
+  }
+  html.figma-dark {
+    /* Surfaces follow Figma's own dark greys, so the panel matches the editor around it; semantic colours stay the kit's. */
+    --bg-canvas: var(--figma-color-bg, #2c2c2c); --bg-surface: var(--figma-color-bg-secondary, #383838); --bg-subtle: #1f1f1f; --bg-accent: #818cf8; --bg-accent-hover: #a5b4fc; --bg-accent-pressed: #c7d2fe;
+    --bg-accent-subtle: #1e1b4b; --bg-secondary-hover: var(--figma-color-bg-hover, #383838); --bg-secondary-pressed: #444444; --bg-danger-subtle: #450a0a; --bg-success-subtle: #052e16;
+    --bg-warning-subtle: #451a03; --bg-skeleton: #383838;
+    --text-primary: #f7f7f8; --text-secondary: #a1a1aa; --text-on-accent: #0e0e10; --text-accent: #818cf8; --text-danger: #f87171;
+    --text-success: #4ade80; --text-warning: #fbbf24; --text-disabled: #52525b;
+    --border-default: #a1a1aa; --border-hover: #c9c9cf; --border-subtle: var(--figma-color-border, #444444); --border-focus: #818cf8; --border-disabled: #3f3f46;
+    --focus-ring: 0 0 0 2px #2c2c2c, 0 0 0 4px #818cf8;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 12px/16px Inter, system-ui, sans-serif; color: var(--text-primary); background: var(--bg-canvas); }
+  button, select, textarea, input { font: inherit; color: inherit; }
+  :focus { outline: none; }
+  /* The transparent outline only shows in forced-colors mode (Windows High Contrast), which removes box-shadows. */
+  :focus-visible { box-shadow: var(--focus-ring); border-radius: var(--radius-sm); outline: 2px solid transparent; outline-offset: 2px; }
+  @media (forced-colors: active) { :focus-visible { outline-color: CanvasText; } }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  header { padding: var(--spacing-md) var(--spacing-lg) 0; display: flex; align-items: center; gap: var(--spacing-sm); flex-wrap: wrap; }
+  h1 { font: 600 14px/20px Inter, system-ui, sans-serif; margin: 0; flex: 1; }
+  .grp { font: 600 12px/16px Inter, system-ui, sans-serif; margin: var(--spacing-lg) 0 var(--spacing-xs); color: var(--text-secondary); }
+  .seg { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-md); padding: var(--spacing-2xs); gap: var(--spacing-2xs); }
+  .seg button { border: 0; background: none; border-radius: 6px; padding: 4px 10px; min-height: 24px; cursor: pointer; color: var(--text-secondary); }
+  .seg button:hover { background: var(--bg-secondary-hover); }
+  .seg button[aria-pressed="true"] { background: var(--bg-accent-subtle); color: var(--text-accent); font-weight: 600; }
+
+  .banner { margin: var(--spacing-sm) var(--spacing-lg) 0; padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md); background: var(--bg-surface); color: var(--text-secondary); }
+  .banner b { color: var(--text-primary); }
+  .banner.err { background: var(--bg-danger-subtle); color: var(--text-danger); }
+
+  [role="tablist"] { display: flex; gap: var(--spacing-xs); padding: var(--spacing-sm) var(--spacing-lg) 0; border-bottom: 1px solid var(--border-subtle); }
+  [role="tab"] { border: 0; background: none; padding: 8px 8px 10px; min-height: 24px; cursor: pointer; color: var(--text-secondary); font-weight: 500;
+    border-bottom: 2px solid transparent; margin-bottom: -1px; border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+  [role="tab"]:hover { color: var(--text-primary); }
+  [role="tab"][aria-selected="true"] { color: var(--text-primary); font-weight: 600; border-bottom-color: var(--bg-accent); }
+  [role="tabpanel"] { padding: var(--spacing-md) var(--spacing-lg) var(--spacing-lg); }
+  [role="tabpanel"][hidden] { display: none; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 24px; border-radius: var(--radius-md); padding: 4px 10px;
+    cursor: pointer; border: 1px solid var(--border-default); background: var(--bg-canvas); font-weight: 500; }
+  .btn:hover { background: var(--bg-secondary-hover); border-color: var(--border-hover); }
+  .btn:active { background: var(--bg-secondary-pressed); }
+  .btn.primary { background: var(--bg-accent); border-color: var(--bg-accent); color: var(--text-on-accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--bg-accent-hover); border-color: var(--bg-accent-hover); }
+  .btn.primary:active { background: var(--bg-accent-pressed); }
+  .btn.link { border-color: transparent; background: none; color: var(--text-accent); padding: 2px 4px; }
+  .btn.link:hover { text-decoration: underline; background: none; }
+  .btn:disabled { color: var(--text-disabled); border-color: var(--border-disabled); background: var(--bg-canvas); cursor: not-allowed; }
+  .row { display: flex; gap: var(--spacing-sm); align-items: center; flex-wrap: wrap; }
+
+  .set { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); margin-bottom: var(--spacing-sm); background: var(--bg-canvas); }
+  .set > h2 { margin: 0; font: inherit; }
+  .set-head { width: 100%; display: grid; grid-template-columns: 16px 1fr auto; gap: var(--spacing-sm); align-items: center; text-align: left; border: 0;
+    background: none; padding: var(--spacing-md); cursor: pointer; border-radius: var(--radius-lg); }
+  .set-head:hover { background: var(--bg-surface); }
+  .chev { transition: transform .12s; color: var(--text-secondary); }
+  .set-head[aria-expanded="true"] .chev { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+  .set-name { font: 600 13px/18px Inter, system-ui, sans-serif; overflow-wrap: anywhere; }
+  .set-sub { display: block; color: var(--text-secondary); font-weight: 400; font-size: 12px; }
+  .meter { display: block; height: 4px; border-radius: var(--radius-full); background: var(--bg-subtle); margin-top: 6px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: var(--bg-accent); }
+  .set-body { padding: 0 var(--spacing-md) var(--spacing-md); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; border-radius: var(--radius-sm); padding: 2px 6px; font: 500 12px/16px Inter, system-ui, sans-serif; white-space: nowrap; }
+  .b-present { background: var(--bg-success-subtle); color: var(--text-success); }
+  .b-partial { background: var(--bg-warning-subtle); color: var(--text-warning); }
+  .b-missing { background: var(--bg-danger-subtle); color: var(--text-danger); }
+  .b-na { background: var(--bg-subtle); color: var(--text-secondary); }
+
+  ul.states { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--spacing-xs); }
+  .st { display: grid; grid-template-columns: 112px 1fr; gap: var(--spacing-sm); padding: 6px 0; border-top: 1px solid var(--border-subtle); }
+  .st:first-child { border-top: 0; }
+  .st-name { font-weight: 600; }
+  .st-detail { color: var(--text-secondary); overflow-wrap: anywhere; }
+  .st-detail .why { display: block; margin-top: 2px; }
+  .st-actions { margin-top: 4px; display: flex; gap: var(--spacing-xs); flex-wrap: wrap; }
+
+  form.na { grid-column: 1 / -1; background: var(--bg-surface); border-radius: var(--radius-md); padding: var(--spacing-md); margin-top: var(--spacing-xs); }
+  label, .label { display: block; font-weight: 600; margin: 0 0 var(--spacing-xs); }
+  textarea, input[type="text"], select { width: 100%; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-canvas); padding: 6px 8px; }
+  textarea:hover, input[type="text"]:hover, select:hover { border-color: var(--border-hover); }
+  textarea:focus-visible, input:focus-visible, select:focus-visible { border-color: var(--border-focus); }
+  textarea { resize: vertical; min-height: 52px; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); margin: var(--spacing-sm) 0; }
+  .chip { border: 1px solid var(--border-subtle); border-radius: var(--radius-full); padding: 3px 9px; min-height: 24px; background: var(--bg-canvas); cursor: pointer; text-align: left; }
+  .chip:hover { border-color: var(--border-default); }
+  .hint { color: var(--text-secondary); font-weight: 400; }
+  summary { min-height: 24px; padding: 4px 0; cursor: pointer; }
+  .banner.err p { margin: 0 0 6px; }
+  .banner.err .btn { color: var(--text-primary); }
+  .note { margin-top: var(--spacing-md); padding: var(--spacing-sm) var(--spacing-md); border-radius: var(--radius-md); background: var(--bg-surface); }
+  .note.warn { background: var(--bg-warning-subtle); color: var(--text-warning); }
+  .note ul { margin: 4px 0 0; padding-left: 18px; }
+  .note li { margin: 2px 0; }
+  .map-row { display: grid; grid-template-columns: 1fr 150px; gap: var(--spacing-sm); align-items: center; margin-top: 6px; }
+  .empty { color: var(--text-secondary); padding: var(--spacing-lg) 0; text-align: center; }
+  .empty b { display: block; color: var(--text-primary); font: 600 14px/20px Inter, system-ui, sans-serif; margin-bottom: 4px; }
+  .mono { font: 11px/16px "Roboto Mono", ui-monospace, Menlo, monospace; white-space: pre; min-height: 160px; }
+  .field { margin-top: var(--spacing-md); }
+  hr { border: 0; border-top: 1px solid var(--border-subtle); margin: var(--spacing-lg) 0; }
+</style>
+
+<header>
+  <h1>State coverage</h1>
+  <div class="seg" role="group" aria-label="What to check">
+    <button id="scope-selection" aria-pressed="true">Selection</button><button id="scope-page" aria-pressed="false">This page</button>
+  </div>
+</header>
+<div class="banner" id="banner" aria-live="polite">Checking…</div>
+<div class="banner err" id="err" role="alert" hidden></div>
+
+<div role="tablist" aria-label="Sections">
+  <button role="tab" id="t-report" aria-controls="p-report" aria-selected="true">Report</button>
+  <button role="tab" id="t-mapping" aria-controls="p-mapping" aria-selected="false" tabindex="-1">Mapping</button>
+  <button role="tab" id="t-export" aria-controls="p-export" aria-selected="false" tabindex="-1">Export</button>
+</div>
+<section role="tabpanel" id="p-report" aria-labelledby="t-report"></section>
+<section role="tabpanel" id="p-mapping" aria-labelledby="t-mapping" hidden></section>
+<section role="tabpanel" id="p-export" aria-labelledby="t-export" hidden></section>
+
+<script>
+const $ = s => document.querySelector(s);
+const send = m => parent.postMessage({ pluginMessage: m }, '*');
+const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+let V = null;
+const open = new Set();        // expanded set ids
+let form = null;               // { setId, keys: [], title, text }
+let mappingDraft = null;       // unsaved Mapping tab edits
+
+const STATUS = {
+  present: { cls: 'b-present', icon: '✓', word: 'Present' },
+  // "Gaps", not "Partial": Partial is also the name of one of the ten states.
+  partial: { cls: 'b-partial', icon: '◐', word: 'Gaps' },
+  missing: { cls: 'b-missing', icon: '✕', word: 'Missing' },
+  na: { cls: 'b-na', icon: '–', word: 'Not applicable' },
+};
+// One-tap starting points for a reason. They fill the box; the person still edits and saves.
+const REASONS = {
+  hover: ['Touch-only component: there is no pointer.', 'Not interactive: nothing to hover.'],
+  pressed: ['Not a press target: it’s a text input.', 'Not interactive: nothing to press.'],
+  focus: ['Not focusable: decorative or display only.', 'Focus is on the child controls, not the container.'],
+  disabled: ['Never unavailable: hide it instead of disabling.', 'Display only: nothing to disable.'],
+  loading: ['Never waits on anything: content is static.', 'The parent shows loading for it.'],
+  empty: ['Always has content: it can’t be empty.', 'Holds no data.'],
+  error: ['Can’t fail: no input and no request.', 'Errors show in the parent form, not here.'],
+  partial: ['All or nothing: no in-between value.', 'Holds no data.'],
+  success: ['The result shows elsewhere (toast or next screen).', 'No action completes here.'],
+  default: ['Always in another state.'],
+};
+
+// ---------- tabs ----------
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(t, focus) {
+  tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) t.focus();
+}
+tabs.forEach((t, i) => {
+  t.onclick = () => selectTab(t);
+  t.onkeydown = e => {
+    const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); selectTab(tabs[(i + d + tabs.length) % tabs.length], true); }
+    if (e.key === 'Home') { e.preventDefault(); selectTab(tabs[0], true); }
+    if (e.key === 'End') { e.preventDefault(); selectTab(tabs[tabs.length - 1], true); }
+  };
+});
+$('#scope-selection').onclick = () => setScope('selection');
+$('#scope-page').onclick = () => setScope('page');
+function setScope(s) {
+  $('#scope-selection').setAttribute('aria-pressed', s === 'selection');
+  $('#scope-page').setAttribute('aria-pressed', s === 'page');
+  // Say that work started; on a big page the old report would otherwise sit there as if nothing happened.
+  $('#banner').textContent = s === 'page' ? 'Checking this page…' : 'Checking the selection…';
+  $('#p-report').setAttribute('aria-busy', 'true');
+  send({ type: 'scope', scope: s });
+}
+
+// ---------- keep focus and typing across re-renders ----------
+function withFocusKept(fn) {
+  const a = document.activeElement;
+  const key = a && a.dataset ? a.dataset.k : null;
+  const caret = a && 'selectionStart' in a ? a.selectionStart : null;
+  fn();
+  if (!key) return;
+  const el = document.querySelector(`[data-k="${CSS.escape(key)}"]`);
+  if (el) { el.focus(); if (caret != null && 'setSelectionRange' in el) try { el.setSelectionRange(caret, caret); } catch (e) {} }
+}
+
+// ---------- report ----------
+function badge(status) { const s = STATUS[status]; return `<span class="badge ${s.cls}"><span aria-hidden="true">${s.icon}</span>${s.word}</span>`; }
+
+function stateRow(r, s) {
+  const info = V.stateInfo[s.state];
+  const k = r.id + '|' + s.state;
+  let detail = '', actions = '';
+  // Present rows stay short: the variant names only matter where something is missing.
+  if (s.status === 'partial') {
+    detail = `${esc(s.via.join(', '))}<span class="why">Missing for ${esc(s.holes.join('; '))}</span>`;
+    if (!r.remote) actions = `<button class="btn link" data-k="${esc(k)}|na" data-act="naform" data-set="${esc(r.id)}" data-state="${s.state}" data-holes="1" aria-label="Mark ${esc(info.label)} not applicable for these combinations…">Not applicable for these…</button>`;
+  }
+  if (s.status === 'missing') {
+    detail = `<span class="why">${esc(info.why)}</span>`;
+    if (!r.remote) actions = `<button class="btn link" data-k="${esc(k)}|na" data-act="naform" data-set="${esc(r.id)}" data-state="${s.state}" aria-label="Mark ${esc(info.label)} not applicable…">Not applicable…</button>`;
+  }
+  if (s.status === 'na') {
+    detail = `${esc(s.na.reason)}<span class="why">${esc(s.na.by)}, ${esc((s.na.at || '').slice(0, 10))}</span>`;
+    if (!r.remote) actions = `<button class="btn link" data-k="${esc(k)}|undo" data-act="naclear" data-set="${esc(r.id)}" data-key="${s.state}" aria-label="Undo not applicable for ${esc(info.label)}">Undo</button>`;
+  }
+  const holesNA = s.holesNA.map(h => `<span class="why">Not applicable for ${esc(h.combo)}: ${esc(h.reason)}
+    ${r.remote ? '' : `<button class="btn link" data-k="${esc(k + '@' + h.combo)}" data-act="naclear" data-set="${esc(r.id)}" data-key="${esc(s.state + '@' + h.combo)}" aria-label="Undo not applicable for ${esc(info.label)}, ${esc(h.combo)}">Undo</button>`}</span>`).join('');
+  const f = form && !form.bulk && form.setId === r.id && form.state === s.state ? naForm(r, s) : '';
+  return `<li class="st"><div><span class="st-name">${esc(info.label)}</span><br>${badge(s.status)}</div>
+    <div class="st-detail">${detail}${holesNA}${actions ? `<div class="st-actions">${actions}</div>` : ''}</div>${f}</li>`;
+}
+
+function naForm(r, s) {
+  const info = V.stateInfo[s.state];
+  const target = form.keys.length > 1 && form.bulk ? `${form.keys.length} states` : info.label;
+  const q = form.bulk ? `Why doesn’t ${r.name} need these ${form.keys.length} states?` : form.holes ? `Why doesn’t ${r.name} need ${info.label} for ${form.keys.length === 1 ? form.keys[0].split('@')[1] : 'these combinations'}?` : `Why doesn’t ${r.name} need ${info.label}?`;
+  const chips = (form.bulk ? ['Not interactive: display only.', 'Holds no data, so data states don’t apply.'] : REASONS[s.state] || [])
+    .map((c, i) => `<button type="button" class="chip" data-k="chip${i}" data-act="chip" data-text="${esc(c)}">${esc(c)}</button>`).join('');
+  return `<form class="na" data-act="nasave"><label for="na-text">${esc(q)}</label>
+    <textarea id="na-text" data-k="na-text" aria-describedby="na-hint" required>${esc(form.text)}</textarea>
+    <div id="na-hint" class="hint">A reason tells the next designer and engineer this gap is on purpose. It’s stored on the component, so it travels with the library.</div>
+    <div class="chips" role="group" aria-label="Start from a common reason">${chips}</div>
+    <div class="row"><button class="btn primary" data-k="na-save" type="submit">Mark ${esc(target)} not applicable</button>
+    <button class="btn" type="button" data-k="na-cancel" data-act="nacancel">Cancel</button></div></form>`;
+}
+
+function setCard(r) {
+  const isOpen = open.has(r.id);
+  const pct = r.applicable ? Math.round(100 * r.covered / r.applicable) : 100;
+  const summary = r.open ? `${r.open} open` : 'Complete';
+  const sub = `${r.covered} of ${r.applicable} states covered · ${r.variantCount} variant${r.variantCount === 1 ? '' : 's'}`;
+  let body = '';
+  if (isOpen) {
+    const missing = r.states.filter(s => s.status === 'missing');
+    const groups = ['Interaction', 'Data and outcome'].map(g => {
+      const rows = r.states.filter(s => V.stateInfo[s.state].group === g).map(s => stateRow(r, s)).join('');
+      return `<h3 class="grp">${g}</h3><ul class="states">${rows}</ul>`;
+    }).join('');
+    const bulk = !r.remote && missing.length >= 2 && !(form && form.setId === r.id && form.bulk)
+      ? `<div class="st-actions"><button class="btn" data-k="${esc(r.id)}|bulk" data-act="bulkform" data-set="${esc(r.id)}">Mark the ${missing.length} missing states not applicable…</button></div>` : '';
+    const bulkForm = form && form.setId === r.id && form.bulk ? `<ul class="states"><li class="st">${naForm(r, { state: missing[0] ? missing[0].state : 'empty' })}</li></ul>` : '';
+    const remote = r.remote ? `<div class="note">This component comes from a library. You can read its coverage here; open the library file to mark states not applicable.</div>` : '';
+    const unmapped = r.unmapped.length ? `<div class="note warn"><b>Map these values</b> so they count. The mapping is saved for the whole file.
+      ${r.unmapped.map((u, i) => `<div class="map-row"><label for="m-${esc(r.id)}-${i}" style="margin:0;font-weight:500">${esc(u.prop)} = ${esc(u.value)}</label>
+        <select id="m-${esc(r.id)}-${i}" data-k="${esc(r.id)}|map|${esc(u.value)}" data-act="mapvalue" data-value="${esc(u.value)}">
+          <option value="">Not mapped</option>${V.states.map(s => `<option value="${s}">${esc(V.stateInfo[s].label)}</option>`).join('')}
+          <option value="other">Other (not one of the ten)</option></select></div>`).join('')}</div>` : '';
+    const others = r.others.length ? `<p class="hint">Other variants, not counted: ${esc(r.others.join(', '))}</p>` : '';
+    const look = r.lookalikes.length ? `<div class="note warn"><b>Looks identical to its resting variant.</b> People can’t see a state that doesn’t change anything.
+      <ul>${r.lookalikes.map((l, i) => `<li>${esc(V.stateInfo[l.state].label)}${l.combo !== r.name ? ` (${esc(l.combo)})` : ''} <button class="btn link" data-k="${esc(r.id)}|look${i}" data-act="goto" data-id="${esc(l.id)}" aria-label="Show the ${esc(V.stateInfo[l.state].label)} variant">Show</button></li>`).join('')}</ul></div>` : '';
+    const reasons = r.noReason.length ? `<div class="note"><b>${r.noReason.length} of ${r.variantCount} variants have no reason written.</b>
+      <span class="hint">Add one to each variant’s description: when it happens and what it must do, not only its name.</span>
+      <details><summary data-k="${esc(r.id)}|reasons">Show variants</summary><ul>${r.noReason.slice(0, 40).map((v, i) => `<li>${esc(v.name)} <span class="hint">(${v.why === 'empty' ? 'empty' : 'only restates the name'})</span>
+        <button class="btn link" data-k="${esc(r.id)}|nr${i}" data-act="goto" data-id="${esc(v.id)}" aria-label="Show ${esc(v.name)}">Show</button></li>`).join('')}</ul></details></div>` : '';
+    body = `<div class="set-body" id="body-${esc(r.id)}">${remote}${unmapped}${groups}${bulk}${bulkForm}${look}${reasons}${others}
+      <div class="st-actions"><button class="btn link" data-k="${esc(r.id)}|goto" data-act="goto" data-id="${esc(r.id)}">Show on canvas</button></div></div>`;
+  }
+  return `<section class="set"><h2><button class="set-head" aria-expanded="${isOpen}" aria-controls="body-${esc(r.id)}" data-k="${esc(r.id)}|head" data-act="toggle" data-set="${esc(r.id)}">
+    <span class="chev" aria-hidden="true">▸</span>
+    <span><span class="set-name">${esc(r.name)}</span><span class="set-sub">${sub}</span>
+      <span class="meter" role="img" aria-label="${pct}% covered"><span style="width:${pct}%"></span></span></span>
+    <span class="badge ${r.open ? 'b-missing' : 'b-present'}"><span aria-hidden="true">${r.open ? '✕' : '✓'}</span>${summary}</span></button></h2>${body}</section>`;
+}
+
+function renderReport() {
+  const p = $('#p-report');
+  if (!V.reports.length) {
+    p.innerHTML = V.scope === 'page'
+      ? `<div class="empty"><b>No components on this page</b>Open a page with component sets, or switch to Selection.</div>`
+      : `<div class="empty"><b>Select a component set</b>Or a component, an instance, or a frame that holds them. To check everything here, choose This page.</div>`;
+    return;
+  }
+  if (V.reports.length === 1) open.add(V.reports[0].id);
+  p.innerHTML = (V.capped ? `<div class="note warn">Showing the first ${V.reports.length} component sets. Select fewer to see the rest.</div>` : '') + V.reports.map(setCard).join('');
+}
+
+function renderBanner() {
+  const n = V.reports.length;
+  if (!n) { $('#banner').innerHTML = V.scope === 'page' ? `Nothing to check on <b>${esc(V.pageName)}</b>.` : 'Nothing selected to check.'; return; }
+  const openItems = V.reports.reduce((a, r) => a + r.open, 0);
+  const done = V.reports.filter(r => !r.open).length;
+  $('#banner').innerHTML = `<b>${n} component set${n === 1 ? '' : 's'}</b> · ${done} complete · ${openItems} open item${openItems === 1 ? '' : 's'}`;
+}
+
+// ---------- mapping ----------
+function renderMapping() {
+  const m = mappingDraft || V.mapping;
+  const by = {}; V.states.concat(['other']).forEach(s => (by[s] = []));
+  Object.keys(m.values).forEach(k => by[m.values[k]] && by[m.values[k]].push(k));
+  const rows = V.states.concat(['other']).map(s => {
+    const label = s === 'other' ? 'Other (not one of the ten)' : V.stateInfo[s].label;
+    const builtIn = s === 'other' ? V.defaults.other : V.defaults.synonyms[s];
+    return `<div class="field"><label for="map-${s}">${esc(label)}</label>
+      <input type="text" id="map-${s}" data-k="map-${s}" data-state="${s}" value="${esc(by[s].join(', '))}" aria-describedby="map-${s}-hint">
+      <div class="hint" id="map-${s}-hint">Built in: ${esc(builtIn.join(', '))}</div></div>`;
+  }).join('');
+  $('#p-mapping').innerHTML = `<p class="hint" style="margin-top:0">Every team names states differently. Add your own value names, comma separated, and the checker reads them as that state. Boolean properties work too: a property named <b>Is busy</b> with true and false counts as Loading if “busy” maps to Loading. Saved in this file for everyone.</p>
+    <form id="map-form">${rows}
+    <div class="field"><label for="map-ignore">Properties that are never states</label>
+      <input type="text" id="map-ignore" data-k="map-ignore" value="${esc(m.ignoreProps.join(', '))}" aria-describedby="map-ignore-hint">
+      <div class="hint" id="map-ignore-hint">So Size=Default doesn’t count as the Default state.</div></div>
+    <div class="row field"><button class="btn primary" type="submit" data-k="map-save">Save mapping</button>
+      <button class="btn" type="button" data-k="map-reset" data-act="mapreset">Reset to built-in names</button></div></form>
+    <hr><h2 class="grp">Share with another file</h2>
+    <label for="map-json">This file’s mapping</label>
+    <textarea id="map-json" class="mono" readonly data-k="map-json" style="min-height:96px">${esc(V.mappingJSON)}</textarea>
+    <div class="row field"><button class="btn" data-k="map-copy" data-act="copy" data-target="map-json">Copy mapping</button></div>
+    <div class="field"><label for="map-import">Import a mapping</label>
+      <textarea id="map-import" class="mono" data-k="map-import" style="min-height:72px" placeholder='{ "format": "state-coverage-mapping", … }'></textarea></div>
+    <div class="row field"><button class="btn" data-k="map-import-btn" data-act="mapimport">Import and replace</button></div>`;
+}
+function readMappingForm() {
+  const values = {};
+  document.querySelectorAll('#map-form input[data-state]').forEach(inp => inp.value.split(',').map(x => x.trim()).filter(Boolean).forEach(v => (values[v.toLowerCase()] = inp.dataset.state)));
+  const ignoreProps = $('#map-ignore').value.split(',').map(x => x.trim()).filter(Boolean);
+  return { values, ignoreProps };
+}
+
+// ---------- export ----------
+function renderExport() {
+  $('#p-export').innerHTML = `<label for="md">Report as Markdown</label>
+    <p class="hint" style="margin:0 0 6px">Paste it into a PR, a handoff doc or an issue.</p>
+    <textarea id="md" class="mono" readonly data-k="md" style="min-height:360px">${esc(V.markdown)}</textarea>
+    <div class="row field"><button class="btn primary" data-k="md-copy" data-act="copy" data-target="md">Copy report</button></div>`;
+}
+
+function render() {
+  withFocusKept(() => {
+    renderBanner(); renderReport(); renderExport();
+    if (!mappingDraft) renderMapping();
+  });
+}
+
+// ---------- events ----------
+function copy(id) {
+  const t = document.getElementById(id);
+  t.select();
+  const ok = document.execCommand('copy');
+  t.setSelectionRange(0, 0);
+  send({ type: 'notify', text: ok ? 'Copied' : 'Select the text and copy it with ⌘/Ctrl + C' });
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el || el.tagName === 'FORM' || el.tagName === 'SELECT') return;
+  const a = el.dataset.act;
+  if (a === 'toggle') { open.has(el.dataset.set) ? open.delete(el.dataset.set) : open.add(el.dataset.set); render(); }
+  if (a === 'naform') {
+    const r = V.reports.find(x => x.id === el.dataset.set);
+    const s = r.states.find(x => x.state === el.dataset.state);
+    const keys = el.dataset.holes ? s.holes.map(h => s.state + '@' + h) : [s.state];
+    form = { setId: r.id, state: s.state, keys, holes: !!el.dataset.holes, bulk: false, text: '' };
+    render(); const t = $('#na-text'); if (t) t.focus();
+  }
+  if (a === 'bulkform') {
+    const r = V.reports.find(x => x.id === el.dataset.set);
+    const keys = r.states.filter(x => x.status === 'missing').map(x => x.state);
+    form = { setId: r.id, state: keys[0], keys, holes: false, bulk: true, text: '' };
+    render(); const t = $('#na-text'); if (t) t.focus();
+  }
+  if (a === 'chip') { const t = $('#na-text'); t.value = el.dataset.text; form.text = t.value; t.focus(); }
+  if (a === 'nacancel') { const back = form.bulk ? `${form.setId}|bulk` : `${form.setId}|${form.state}|na`; form = null; render(); const b = document.querySelector(`[data-k="${CSS.escape(back)}"]`); if (b) b.focus(); }
+  if (a === 'naclear') send({ type: 'naClear', setId: el.dataset.set, key: el.dataset.key });
+  if (a === 'goto') send({ type: 'goto', id: el.dataset.id });
+  if (a === 'copy') copy(el.dataset.target);
+  if (a === 'mapreset') { mappingDraft = null; send({ type: 'resetMapping' }); }
+  if (a === 'mapimport') { const t = $('#map-import').value.trim(); if (t) { mappingDraft = null; send({ type: 'importMapping', text: t }); } }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'na-text' && form) form.text = e.target.value;
+  if (e.target.closest && e.target.closest('#map-form')) mappingDraft = readMappingForm();
+});
+document.addEventListener('change', e => {
+  if (e.target.dataset && e.target.dataset.act === 'mapvalue') send({ type: 'mapValue', value: e.target.dataset.value, target: e.target.value });
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'map-form') { send({ type: 'mapping', ...readMappingForm() }); mappingDraft = null; return; }
+  if (e.target.dataset.act === 'nasave' && form) {
+    const text = $('#na-text').value.trim();
+    if (!text) { $('#na-text').focus(); send({ type: 'notify', text: 'Write the reason first.' }); return; }
+    const f = form; form = null;
+    send({ type: 'naAll', setId: f.setId, keys: f.keys, reason: text });
+    // After saving, put focus on the state's heading row so keyboard users don't land at the top.
+    pendingFocus = `${f.setId}|head`;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && form) { e.preventDefault(); const c = document.querySelector('[data-act="nacancel"]'); if (c) c.click(); }
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && document.activeElement && document.activeElement.id === 'na-text') { e.preventDefault(); document.activeElement.form.requestSubmit(); }
+});
+
+let pendingFocus = null;
+window.onmessage = ev => {
+  const m = ev.data.pluginMessage;
+  if (!m) return;
+  if (m.type === 'error') {
+    const el = $('#err'); el.hidden = false; $('#p-report').removeAttribute('aria-busy');
+    el.innerHTML = `<p><b>Something went wrong while ${esc(m.where.toLowerCase())}.</b> Nothing was changed. Try again, or select less and check again.</p><button class="btn" id="err-copy">Copy details</button>`;
+    $('#err-copy').onclick = () => {
+      const t = document.createElement('textarea'); t.value = `State Coverage Checker: ${m.where}\n${m.msg}`; t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); $('#err-copy').textContent = 'Copied';
+    };
+    return;
+  }
+  if (m.type === 'view') {
+    $('#err').hidden = true; $('#p-report').removeAttribute('aria-busy');
+    V = m.view;
+    if (form && !V.reports.some(r => r.id === form.setId)) form = null;
+    for (const id of [...open]) if (!V.reports.some(r => r.id === id)) open.delete(id);
+    $('#scope-selection').setAttribute('aria-pressed', V.scope === 'selection');
+    $('#scope-page').setAttribute('aria-pressed', V.scope === 'page');
+    render();
+    if (pendingFocus) { const el = document.querySelector(`[data-k="${CSS.escape(pendingFocus)}"]`); if (el) el.focus(); pendingFocus = null; }
+  }
+};
+</script>

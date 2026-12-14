@@ -1,0 +1,19 @@
+{
+  "name": "State Coverage Checker",
+  "id": "state-coverage-checker-dev",
+  "api": "1.0.0",
+  "editorType": [
+    "figma"
+  ],
+  "main": "code.js",
+  "ui": "ui.html",
+  "permissions": [
+    "currentuser"
+  ],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": [
+      "none"
+    ]
+  }
+}
