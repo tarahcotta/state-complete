@@ -48,6 +48,7 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 - Bug: Combobox options were 2px wider than their list.
 - Minimum widths: Sign-in and Password reset 280, Calendar, Table, Pagination.
 - Bug: Button group items overlap by 1px so neighbors share a border, and the next item painted over any state drawn on that edge: the focus ring and the Selected border lost their right side, and a Disabled item's lighter border broke the group outline. The shared border now never changes with state; Focus is a 2px inset ring with a 1px gap, Selected a 1px accent ring just inside the border, and Disabled dims only the label.
+- Button group: Selected now meets the kit's own 1.4.1 rule (more than color). **Weight** (default, single choice): the label goes to 600 using the new `Control/Label strong` style, and a hidden bold copy reserves the width so selecting never shifts the group. **Check** (new boolean property, multi-select toggle groups): adds a leading check. The state matrix has a row for each and says when to use which.
 
 ### Typography
 - Self-hosted fonts: Inter and Roboto Mono variable woff2 (latin + latin-ext) in `fonts/`, with their licenses. `tokens.css` declares `@font-face`; nothing loads from Google Fonts.
