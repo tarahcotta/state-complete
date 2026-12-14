@@ -2,7 +2,7 @@
 
 A neutral, platform-agnostic UI kit in which every component ships every state it can be in: default, hover, pressed, focus, disabled, loading, empty, error, partial and success. Each state comes with the reason it looks the way it does.
 
-The source is the Figma file [State-Complete Components Kit](https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ): 60+ component sets in 11 batches, four built page examples, and Light and Dark modes. This system carries its tokens, its rules, and the eight most-used components as live React.
+The source is the Figma file [State-Complete Components Kit](https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit) (on Figma Community; duplicate it to use it): 60+ component sets in 11 batches, four built page examples, and Light and Dark modes. This system carries its tokens, its rules, and 14 of its components as live React.
 
 ## Principles
 

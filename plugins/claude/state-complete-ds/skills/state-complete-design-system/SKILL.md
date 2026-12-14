@@ -45,4 +45,4 @@ Controls come in four sizes set by a container attribute, not per component: `da
 ## Components that exist only in Figma
 Avatar, Dropdown, Textarea, Radio group, Action panel, Form layout, Sign-in form, Password reset, Data list, Grid list, Feed, Description list, Stats, Calendar, Notification, Drawer, Breadcrumbs, Pagination, Progress/Steps, Vertical nav, Sidebar, Navbar, Command palette, Headings, Layout primitives, App shell. When building one of these in code, follow the tokens and rules above, and say that it's a new implementation and not from the bundle.
 
-Figma source: https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ · Published system: https://claude.ai/artifact/NZzaEoEvPEpBEngPCsczpq
+Figma kit: https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit (duplicate it from Community) · Published system: https://claude.ai/artifact/NZzaEoEvPEpBEngPCsczpq

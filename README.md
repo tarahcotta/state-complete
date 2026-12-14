@@ -4,7 +4,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 
 | | |
 |---|---|
-| **Figma kit** | [State-Complete Components Kit](https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ): 60+ component sets, state matrices with guidance, 4 page examples, 57 icons |
+| **Figma kit** | [State-Complete Components Kit](https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit) on Figma Community: 60+ component sets, state matrices with guidance, 4 page examples, 57 icons |
 | **Figma a11y kit** | [A11y Annotations Kit](https://www.figma.com/design/tf3dtFoN32NlpTlZRlAnV8): pins, spec cards, heading tags and landmark regions |
 | **Tokens** | [`tokens/tokens.json`](tokens/tokens.json) → [`tokens/tokens.css`](tokens/tokens.css) |
 | **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal, Table, ButtonGroup |
@@ -17,7 +17,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 
 ## Using the Figma kit from Community
 
-You duplicated the kit and want to use it with code. Everything below works from your copy.
+You duplicated the [kit from Figma Community](https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit) and want to use it with code. Everything below works from your copy.
 
 1. **Tokens (any plan).** Copy [`tokens/tokens.css`](tokens/tokens.css) and the [`fonts`](fonts) folder into your project. Pick variables by role, set `data-theme` for Light or Dark and `data-size` for sm, lg or touch. Your copy's variables already match.
 2. **React (any plan).** Load React 18, then `tokens.css`, [`packages/react/src/bundle.css`](packages/react/src/bundle.css) and [`bundle.js`](packages/react/src/bundle.js). Components are on `window.StateKit`; types are in [`index.d.ts`](packages/react/src/index.d.ts). Each component's rules are in [`docs/components`](docs/components).
