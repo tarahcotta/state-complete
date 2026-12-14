@@ -4,6 +4,9 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Figma plugin
+- New **Heuristic Review** (`plugins/figma/heuristic-review`). Pin findings (heuristic, severity 0–4 with definitions, problem, fix) on the layer they're about. Coverage lists heuristics and screens with no findings. Export pastes into the Heuristic Evaluation Board's Severity counts and Fix first tables and as stickies. Solo: pins show as you go, and **Re-rate with fresh eyes** compares a second, blind rating with your first. Team: each evaluator sees only their own findings until everyone is done, then a reveal groups possible duplicates with every rating and marks spreads of 2+ to discuss. Findings are stored per evaluator, so simultaneous work never overwrites. CI typechecks it, tests the logic and checks `code.js` is built.
+
 ### Widget
 - New **Prediction Tracker** for FigJam and Figma Design files (`plugins/figma/prediction-tracker`). Check tasks: set a prediction (*At least 4 of 5 pass without help*) and a decision, then lock it before session 1; locking stamps the time and name and makes it read-only. Record Pass, Pass with help, Fail or No-show per participant; the verdict decides early when the rest can't change it. Explore tasks lock a question and just count. Posts the result next to itself: a sticky in FigJam, a card in Design files. CI typechecks it, tests the verdict logic and checks `code.js` is built.
 
