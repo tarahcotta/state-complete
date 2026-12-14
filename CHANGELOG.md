@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org). Token renames and removed props are breaking changes.
 
+## Unreleased
+
+### React
+- Bug: in Table's Scroll layout, tabbing to a cell could leave it under the sticky columns or against the container edge, hiding or clipping its focus ring. Focus now scrolls the cell clear of both.
+- New CI check `packages/react/test/focus-audit.cjs`: focuses every control from the keyboard in Light and Dark and checks from screen pixels that its focus ring shows on all four sides. Catches rings covered by a neighbor (shared borders, sticky columns) or clipped by a scrolling parent. First run: 122 controls, one real bug (above).
+
 ## 0.2.0 — 2026-12-13
 
 ### Sizes

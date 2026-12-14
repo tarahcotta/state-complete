@@ -347,6 +347,21 @@
 
   /* Table — sortable headers (aria-sort), row selection, loading and empty states. Below 640px of its own width it switches to
      narrowLayout: 'scroll' (columns kept, scrolls in a labeled region, first column sticky) or 'stacked' (a list of cards). */
+  /* Scroll layout: when focus lands on a cell under the sticky columns or against the edge, scroll so the
+     whole focus ring shows. The browser's own focus scrolling ignores sticky columns. */
+  var RING = 8;
+  function keepFocusVisible(e) {
+    var region = e.currentTarget, el = e.target;
+    if (el === region || el.closest('.sk-table__check, .is-first')) return;
+    var r = region.getBoundingClientRect(), b = el.getBoundingClientRect();
+    var sticky = r.left;
+    var row = el.closest('tr');
+    if (row) Array.prototype.forEach.call(row.querySelectorAll('.sk-table__check, .is-first'), function (c) { sticky = Math.max(sticky, c.getBoundingClientRect().right); });
+    var right = r.left + region.clientWidth;
+    if (b.left - RING < sticky) region.scrollLeft -= sticky - (b.left - RING);
+    else if (b.right + RING > right) region.scrollLeft += (b.right + RING) - right;
+  }
+
   function Table(props) {
     var cols = props.columns || []; var rows = props.rows || []; var keyOf = function (r) { return r[props.rowKey || 'id']; };
     var wrap = React.useRef(null); var width = useWidth(wrap);
@@ -416,7 +431,7 @@
               props.rowActions ? h('td', { className: 'sk-table__actions' }, props.rowActions(r)) : null);
           }) : h('tr', null, h('td', { colSpan: n, className: 'sk-table__empty' }, empty))));
       body = layout === 'scroll'
-        ? h('div', null, h('div', { className: 'sk-table__scroll', role: 'region', 'aria-label': (textOf(props.caption) || 'Table') + ', scrolls sideways', tabIndex: 0 }, table), h('p', { className: 'sk-table__hint' }, 'Scroll sideways to see all ' + cols.length + ' columns.'), foot)
+        ? h('div', null, h('div', { className: 'sk-table__scroll', role: 'region', 'aria-label': (textOf(props.caption) || 'Table') + ', scrolls sideways', tabIndex: 0, onFocus: keepFocusVisible }, table), h('p', { className: 'sk-table__hint' }, 'Scroll sideways to see all ' + cols.length + ' columns.'), foot)
         : h('div', null, h('div', { className: 'sk-table__wide' }, table), foot);
     }
     return h('div', { ref: wrap, className: cx('sk-table-wrap', 'is-' + layout) }, body, live);
