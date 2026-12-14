@@ -4,8 +4,8 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
-### FigJam widget
-- New **Prediction Tracker** (`plugins/figma/prediction-tracker`). Check tasks: set a prediction (*At least 4 of 5 pass without help*) and a decision, then lock it before session 1; locking stamps the time and name and makes it read-only. Record Pass, Pass with help, Fail or No-show per participant; the verdict decides early when the rest can't change it. Explore tasks lock a question and just count. Posts a result sticky for Findings to fixes. CI typechecks it, tests the verdict logic and checks `code.js` is built.
+### Widget
+- New **Prediction Tracker** for FigJam and Figma Design files (`plugins/figma/prediction-tracker`). Check tasks: set a prediction (*At least 4 of 5 pass without help*) and a decision, then lock it before session 1; locking stamps the time and name and makes it read-only. Record Pass, Pass with help, Fail or No-show per participant; the verdict decides early when the rest can't change it. Explore tasks lock a question and just count. Posts the result next to itself: a sticky in FigJam, a card in Design files. CI typechecks it, tests the verdict logic and checks `code.js` is built.
 
 ### React
 - Bug: in Table's Scroll layout, tabbing to a cell could leave it under the sticky columns or against the container edge, hiding or clipping its focus ring. Focus now scrolls the cell clear of both.
