@@ -48,13 +48,13 @@ cd plugins/figma/component-state-coverage
 npm i --no-save esbuild@0.24 typescript@5 @figma/plugin-typings
 npx tsc -p tsconfig.json   # typecheck
 node build.mjs             # writes code.js
-node test-logic.mjs        # 27 tests on the detection logic, using the kit's real property names
+node test-logic.mjs        # 26 tests on the detection logic, using the kit's real property names
 ```
 Edit `src/` and `ui.html`, never `code.js`.
 
 Try it: Figma desktop app → open a Design file → **Plugins → Development → Import plugin from manifest…** → choose `manifest.json`.
 
 ## Publish
-1. In the desktop app: **Plugins → Development → Component State Coverage → Publish**. You'll need a 128 × 128 icon and a 1920 × 1080 thumbnail.
-2. Figma gives the plugin a permanent ID on first publish. Replace `"id": "component-state-coverage-dev"` in `manifest.json` with it. Keep it from then on: a different ID publishes a new plugin instead of updating this one.
-3. Figma reviews new plugins before they appear on Community.
+Submitted to Figma Community on 2026-12-15 as [Component State Coverage](https://www.figma.com/community/plugin/1714782994514343965/component-state-coverage), plugin id `1714782994514343965`, waiting for Figma's review. Keep this id in `manifest.json`: a different id publishes a new plugin instead of updating this one.
+
+To publish an update: in the desktop app, **Plugins → Development → Component State Coverage → Publish new version**.

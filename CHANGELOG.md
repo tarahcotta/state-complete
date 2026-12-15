@@ -5,7 +5,7 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 ## Unreleased
 
 ### Renamed
-- State Coverage Checker is now **Component State Coverage** (`plugins/figma/component-state-coverage`, dev id `component-state-coverage-dev`), before its first publish. Saved results and mapping files keep working: the plugin data namespace (`state_coverage`) and the mapping format (`state-coverage-mapping`) are unchanged.
+- State Coverage Checker is now **Component State Coverage** (`plugins/figma/component-state-coverage`, dev id `component-state-coverage-dev`), before its first publish, then submitted to Figma Community as plugin id `1714782994514343965` (in review). Saved results and mapping files keep working: the plugin data namespace (`state_coverage`) and the mapping format (`state-coverage-mapping`) are unchanged.
 
 ### Moved
 - Heuristic Review, Prediction Tracker, A11y Annotation Placer and Loop Doctor moved to [tarahcotta/figma-plugins](https://github.com/tarahcotta/figma-plugins), with their history, because they don't depend on the design system. Token Sync and State Coverage Checker stay here. `plugins/figma/heuristic-review` and `plugins/figma/prediction-tracker` keep a README pointing to the new home, because the published plugin and widget link there.
