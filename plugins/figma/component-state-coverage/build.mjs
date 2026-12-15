@@ -7,4 +7,4 @@ await build({
   entryPoints: [join(here, 'src/code.ts')], outfile: join(here, 'code.js'), bundle: true, target: 'es2017', legalComments: 'none',
   banner: { js: '// Generated from src by build.mjs. Edit src, not this file.' },
 });
-console.log('state-coverage-checker: code.js built');
+console.log('component-state-coverage: code.js built');

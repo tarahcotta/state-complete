@@ -1,4 +1,4 @@
-<!-- State Coverage Checker panel. Renders the view the main thread sends; every change goes back as a message.
+<!-- Component State Coverage panel. Renders the view the main thread sends; every change goes back as a message.
      Colors are State-Complete tokens (Light and Dark), picked by Figma's own theme class. -->
 <style>
   :root {
@@ -416,7 +416,7 @@ window.onmessage = ev => {
     const el = $('#err'); el.hidden = false; $('#p-report').removeAttribute('aria-busy');
     el.innerHTML = `<p><b>Something went wrong while ${esc(m.where.toLowerCase())}.</b> Nothing was changed. Try again, or select less and check again.</p><button class="btn" id="err-copy">Copy details</button>`;
     $('#err-copy').onclick = () => {
-      const t = document.createElement('textarea'); t.value = `State Coverage Checker: ${m.where}\n${m.msg}`; t.style.position = 'fixed'; t.style.opacity = '0';
+      const t = document.createElement('textarea'); t.value = `Component State Coverage: ${m.where}\n${m.msg}`; t.style.position = 'fixed'; t.style.opacity = '0';
       document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); $('#err-copy').textContent = 'Copied';
     };
     return;

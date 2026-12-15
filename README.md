@@ -14,7 +14,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
 | **Claude plugin** | [`plugins/claude/state-complete-ds`](plugins/claude/state-complete-ds): the design system as a skill, plus `/state-audit` and `/a11y-annotate` |
-| **Figma plugins** | [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` · [`state-coverage-checker`](plugins/figma/state-coverage-checker): checks components against State-Complete's state conventions (not yet published) |
+| **Figma plugins** | [`token-sync`](plugins/figma/token-sync): syncs Figma variables and text styles with `tokens.json` · [`component-state-coverage`](plugins/figma/component-state-coverage): checks components against State-Complete's state conventions (not yet published) |
 | **More Figma plugins** | Heuristic Review, Prediction Tracker, A11y Annotation Placer, Loop Doctor and Contrast in Context are in [tarahcotta/figma-plugins](https://github.com/tarahcotta/figma-plugins) |
 | **Docs** | [Brand book](docs/brand-book.md) · [Component guidelines](docs/components) · [WCAG 2.2 AA criteria](docs/wcag-2.2-aa.md) · [Changelog](CHANGELOG.md) |
 
@@ -64,7 +64,7 @@ After that, Claude uses the system whenever it builds or reviews UI. `/state-aud
 
 ## Run the Figma plugins
 
-Figma desktop app → **Plugins → Development → Import plugin from manifest…** → `plugins/figma/token-sync/manifest.json` or `plugins/figma/state-coverage-checker/manifest.json`. The A11y Annotation Placer, which places annotations from the [A11y Annotations Kit](https://www.figma.com/community/file/1714061036849737376/a11y-annotations-kit), is now in [figma-plugins](https://github.com/tarahcotta/figma-plugins/tree/main/annotation-placer).
+Figma desktop app → **Plugins → Development → Import plugin from manifest…** → `plugins/figma/token-sync/manifest.json` or `plugins/figma/component-state-coverage/manifest.json`. The A11y Annotation Placer, which places annotations from the [A11y Annotations Kit](https://www.figma.com/community/file/1714061036849737376/a11y-annotations-kit), is now in [figma-plugins](https://github.com/tarahcotta/figma-plugins/tree/main/annotation-placer).
 
 ## Sources of truth
 

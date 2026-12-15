@@ -1,4 +1,4 @@
-// State Coverage Checker — pure logic. No Figma API here, so test-logic.mjs can run it in Node.
+// Component State Coverage — pure logic. No Figma API here, so test-logic.mjs can run it in Node.
 // code.ts reads the file into SetInfo objects; analyze() turns one into a report.
 
 export const STATES = ['default', 'hover', 'pressed', 'focus', 'disabled', 'loading', 'empty', 'error', 'partial', 'success'] as const

@@ -1,6 +1,6 @@
 {
-  "name": "State Coverage Checker",
-  "id": "state-coverage-checker-dev",
+  "name": "Component State Coverage",
+  "id": "component-state-coverage-dev",
   "api": "1.0.0",
   "editorType": [
     "figma"
