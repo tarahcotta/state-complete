@@ -1,4 +1,4 @@
-// State Coverage Checker — main thread. Reads the selected component sets, runs logic.ts on them and sends
+// Component State Coverage — main thread. Reads the selected component sets, runs logic.ts on them and sends
 // the panel (ui.html) a report. Writes only two things to the file, both as shared plugin data:
 //   - the team's mapping, on the document (so everyone working in the file uses the same one)
 //   - "not applicable" decisions with their reasons, on each component set (so they travel with it)
@@ -12,11 +12,11 @@ const MAPPING_KEY = 'mapping'
 const NA_KEY = 'na'
 const MAX_SETS = 150
 
-figma.showUI(__html__, { width: 400, height: 660, themeColors: true, title: 'State Coverage Checker' })
+figma.showUI(__html__, { width: 400, height: 660, themeColors: true, title: 'Component State Coverage' })
 
 function report(where: string, e: unknown) {
   const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e)
-  console.error('[State Coverage] ' + where, e)
+  console.error('[Component State Coverage] ' + where, e)
   figma.ui.postMessage({ type: 'error', where, msg })
 }
 

@@ -1,11 +1,11 @@
-# State Coverage Checker (Figma plugin)
+# Component State Coverage (Figma plugin)
 
 Select a component set and see which of the ten states it's missing: default, hover, pressed, focus, disabled, loading, empty, error, partial and success. It also flags variants whose description doesn't say *why* the state looks the way it does, states that look identical to the resting variant, and states drawn for only some of a set's combinations. It's the [State-Complete Components](https://www.figma.com/design/YljESe4JWBm9RjhHxKZGHQ) idea as a tool that works on any design system.
 
 ![The panel in Light: Table with two partial states and the "Not applicable" form open](preview-light.png)
 
 ## Use it
-1. Open a Design file and run **Plugins → State Coverage Checker**.
+1. Open a Design file and run **Plugins → Component State Coverage**.
 2. Select a component set, a component, an instance (it checks the set behind it), or a frame or section that holds sets. Or switch to **This page** to check every set on the page.
 3. Open a set to see each state:
    - **✓ Present**, with the variant property that provides it (`State=Hover`, or `Disabled=true`).
@@ -44,17 +44,17 @@ No network access. Your Figma name is stored with each Not applicable decision.
 
 ## Develop
 ```
-cd plugins/state-coverage-checker
+cd plugins/figma/component-state-coverage
 npm i --no-save esbuild@0.24 typescript@5 @figma/plugin-typings
 npx tsc -p tsconfig.json   # typecheck
 node build.mjs             # writes code.js
-node test-logic.mjs        # 27 tests on the detection logic, using the kit's real property names
+node test-logic.mjs        # 26 tests on the detection logic, using the kit's real property names
 ```
 Edit `src/` and `ui.html`, never `code.js`.
 
 Try it: Figma desktop app → open a Design file → **Plugins → Development → Import plugin from manifest…** → choose `manifest.json`.
 
 ## Publish
-1. In the desktop app: **Plugins → Development → State Coverage Checker → Publish**. You'll need a 128 × 128 icon and a 1920 × 1080 thumbnail.
-2. Figma gives the plugin a permanent ID on first publish. Replace `"id": "state-coverage-checker-dev"` in `manifest.json` with it. Keep it from then on: a different ID publishes a new plugin instead of updating this one.
-3. Figma reviews new plugins before they appear on Community.
+Submitted to Figma Community on 2026-12-15 as [Component State Coverage](https://www.figma.com/community/plugin/1714782994514343965/component-state-coverage), plugin id `1714782994514343965`, waiting for Figma's review. Keep this id in `manifest.json`: a different id publishes a new plugin instead of updating this one.
+
+To publish an update: in the desktop app, **Plugins → Development → Component State Coverage → Publish new version**.

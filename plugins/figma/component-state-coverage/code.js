@@ -230,10 +230,10 @@
   var MAPPING_KEY = "mapping";
   var NA_KEY = "na";
   var MAX_SETS = 150;
-  figma.showUI(__html__, { width: 400, height: 660, themeColors: true, title: "State Coverage Checker" });
+  figma.showUI(__html__, { width: 400, height: 660, themeColors: true, title: "Component State Coverage" });
   function report(where, e) {
     const msg = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
-    console.error("[State Coverage] " + where, e);
+    console.error("[Component State Coverage] " + where, e);
     figma.ui.postMessage({ type: "error", where, msg });
   }
   function whoAmI() {
