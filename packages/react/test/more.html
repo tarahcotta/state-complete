@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StateKit test page: layout, navigation, feedback, overlays</title>
+<link rel="stylesheet" href="../../../tokens/tokens.css">
+<link rel="stylesheet" href="../src/bundle.css">
+<style>body{margin:0;font-family:var(--font-sans);background:var(--bg-canvas);color:var(--text-primary)} section{margin:0 0 32px} .row{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap} .pad{padding:24px}</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="node_modules/react/umd/react.development.js"></script>
+<script src="node_modules/react-dom/umd/react-dom.development.js"></script>
+<script src="../src/bundle.js"></script>
+<script>
+var h = React.createElement, K = window.StateKit;
+var TODAY = new Date(2026, 11, 16);
+function Out(p) { return h('p', { id: p.id, className: 'sk-sr' }, String(p.v)); }
+
+function Navs() {
+  return h('div', null,
+    h('div', { id: 'nb-wide', style: { maxWidth: 960 } }, h(K.Navbar, { brand: 'Acme', links: [{ label: 'Projects', href: '#p', current: true }, { label: 'Team', href: '#t' }, { label: 'Billing', href: '#b' }], actions: h(K.Avatar, { name: 'Tarah Cotta', size: 32 }) })),
+    h('div', { id: 'nb-narrow', style: { maxWidth: 320 } }, h(K.Navbar, { label: 'Main, narrow', brand: 'Acme', links: [{ label: 'Projects', href: '#p', current: true }, { label: 'Team', href: '#t' }] })));
+}
+function Side() {
+  return h('div', { id: 'side', style: { height: 360, display: 'flex' } }, h(K.Sidebar, { collapseName: 'navigation' },
+    h(K.VerticalNav, { sections: [
+      { items: [{ label: 'Home', icon: 'home', href: '#h', current: true }, { label: 'Inbox', icon: 'mail', href: '#i', count: 4 }, { label: 'Reports', icon: 'chart-bar', disabled: true }] },
+      { heading: 'Projects', collapsible: true, items: [{ label: 'Checkout redesign', icon: 'folder', href: '#c' }] }] })));
+}
+function Pager() { var p = React.useState(5); return h('div', { id: 'pager' }, h(K.Pagination, { page: p[0], pageCount: 12, onChange: p[1], summary: 'Showing 41–50 of 118' }), h(Out, { id: 'pg-out', v: p[0] })); }
+function Crumbs() { return h('div', { id: 'crumbs' }, h(K.Breadcrumbs, { items: [{ label: 'Home', href: '#' }, { label: 'Projects', href: '#' }, { label: 'Acme', href: '#' }, { label: 'Design', href: '#' }, { label: 'Checkout redesign' }] })); }
+function Menu() {
+  var v = React.useState('');
+  return h('div', { id: 'menu' }, h(K.DropdownMenu, { label: 'Options', onSelect: function (x) { v[1](x); }, items: [
+    { value: 'edit', label: 'Edit', icon: 'edit', shortcut: '⌘E' }, { value: 'dup', label: 'Duplicate', icon: 'copy' }, { value: 'arch', label: 'Archive', disabled: true }, { value: 'del', label: 'Delete', icon: 'trash', destructive: true }] }), h(Out, { id: 'menu-out', v: v[0] }));
+}
+function Forms() {
+  var r = React.useState('email'); var t = React.useState('');
+  var errs = React.useState([]); var n = React.useState(0);
+  return h('div', { className: 'row' },
+    h('div', { id: 'radios' }, h(K.RadioGroup, { label: 'Notify me by', value: r[0], onChange: function (x) { r[1](x); }, options: [{ value: 'email', label: 'Email' }, { value: 'sms', label: 'Text message', description: 'Standard rates apply' }, { value: 'none', label: 'Don’t notify me', disabled: true }] }), h(Out, { id: 'r-out', v: r[0] })),
+    h('div', { id: 'ta', style: { maxWidth: 360 } }, h(K.Textarea, { label: 'Bio', maxLength: 40, value: t[0], onChange: function (e) { t[1](e.target.value); }, helper: 'Shown on your profile.' })),
+    h('div', { id: 'form', style: { maxWidth: 480 } }, h(K.FormSection, { title: 'Profile', description: 'This is shown to your team.', errors: errs[0], submitCount: n[0],
+      onSubmit: function (e) { e.preventDefault(); errs[1]([{ fieldId: 'f-name', message: 'Enter your name' }]); n[1](n[0] + 1); },
+      actions: h(K.Button, { type: 'submit' }, 'Save profile'), status: 'saved' },
+      h('div', { className: 'sk-field' }, h('label', { htmlFor: 'f-name', className: 'sk-field__label' }, 'Name'), h('input', { id: 'f-name', className: 'sk-field__input' })))),
+    h('div', { id: 'apanel', style: { maxWidth: 560 } }, h(K.ActionPanel, { title: 'Delete project', tone: 'destructive', description: 'Removes the project and its 31 files for everyone.', action: h(K.Button, { variant: 'danger' }, 'Delete project'), success: 'Export ready' })));
+}
+function Data() {
+  var sel = React.useState([]);
+  return h('div', null,
+    h('div', { className: 'row' },
+      h(K.Avatar, { name: 'Tarah Cotta', status: 'online' }), h(K.Avatar, { name: 'Sam Lee', size: 48 }), h(K.Avatar, { size: 24 }), h(K.Avatar, { loading: true }),
+      h('div', { id: 'avs' }, h(K.AvatarGroup, { people: [{ name: 'Ana Ruiz' }, { name: 'Sam Lee' }, { name: 'Tarah Cotta' }, { name: 'Jo Park' }, { name: 'Lee Wu' }] }))),
+    h('div', { id: 'dl', style: { maxWidth: 480 } }, h(K.DataList, { title: 'Members', partial: '2 members couldn’t be loaded.', onRetry: function () {} },
+      h(K.ListItem, { key: 1, title: 'Ana Ruiz', href: '#a', meta: 'Admin', avatar: 'Ana Ruiz', trailing: h(K.Button, { variant: 'secondary', 'aria-label': 'More actions for Ana Ruiz' }, h(K.Icon, { name: 'more-horizontal' })) }),
+      h(K.ListItem, { key: 2, title: 'Sam Lee', href: '#s', meta: 'Editor', avatar: 'Sam Lee' }))),
+    h('div', { className: 'row' },
+      h('div', { id: 'dl-load', style: { flex: '1 1 200px', maxWidth: 300 } }, h(K.DataList, { title: 'Loading list', loading: true })),
+      h('div', { id: 'dl-err', style: { flex: '1 1 200px', maxWidth: 300 } }, h(K.DataList, { title: 'Error list', error: 'Members couldn’t load.', onRetry: function () {} })),
+      h('div', { id: 'dl-empty', style: { flex: '1 1 200px', maxWidth: 300 } }, h(K.DataList, { title: 'Empty list' }))),
+    h('div', { id: 'desc', style: { maxWidth: 560 } }, h(K.DescriptionList, { items: [{ term: 'Full name', detail: 'Tarah Cotta', onEdit: function () {} }, { term: 'Email', detail: 'a-very-long-address-that-should-wrap@example-company-domain.com' }, { term: 'Phone', detail: '' }] })),
+    h('div', { id: 'feed', style: { maxWidth: 480 } }, h(FeedDemo)),
+    h('div', { id: 'grid', style: { maxWidth: 720 } }, h(K.GridList, { label: 'Files', selected: sel[0], onSelectionChange: sel[1], items: [{ id: 'a', title: 'Checkout.fig', meta: 'Edited 2h ago', href: '#a' }, { id: 'b', title: 'Brand.fig', meta: 'Edited 1d ago', href: '#b' }, { id: 'c', title: 'Research notes', meta: 'Edited 3d ago', href: '#c' }] })),
+    h('div', { id: 'grid-narrow', style: { maxWidth: 320 } }, h(K.GridList, { label: 'Files, narrow', items: [{ id: 'a', title: 'One' }, { id: 'b', title: 'Two' }] })),
+    h('div', { id: 'stats' }, h(K.StatGroup, { label: 'Last 30 days' },
+      h(K.Stat, { label: 'Revenue', value: '$48,200', trend: 'up', change: '12%', period: 'vs last month' }),
+      h(K.Stat, { label: 'Churn', value: '3.1%', trend: 'up', sentiment: 'bad', change: '0.4 pts' }),
+      h(K.Stat, { label: 'Signups', loading: true }),
+      h(K.Stat, { label: 'NPS', noDataText: 'Not enough responses yet' }))));
+}
+function FeedDemo() {
+  var items = React.useState([{ id: 1, type: 'comment', actor: 'Ana Ruiz', text: 'commented on Checkout', time: '2h ago', body: 'Can we test the new flow?', unread: true }, { id: 2, type: 'event', actor: 'Sam Lee', text: 'moved 3 files', time: '1d ago', count: 3 }, { id: 3, type: 'system', text: 'Backup completed', time: '2d ago' }]);
+  return h('div', null, h(K.Feed, { label: 'Activity', items: items[0] }), h('button', { id: 'feed-add', onClick: function () { items[1]([{ id: 9, actor: 'Jo Park', text: 'joined', time: 'now' }, { id: 8, actor: 'Lee Wu', text: 'joined', time: 'now' }].concat(items[0])); } }, 'Add 2'));
+}
+function Cal() {
+  var s = React.useState(null); var r = React.useState({ start: null, end: null });
+  return h('div', { className: 'row' },
+    h('div', { id: 'cal' }, h(K.Calendar, { today: TODAY, value: s[0] || undefined, defaultValue: null, onChange: s[1], isDateDisabled: function (d) { return d.getDate() === 25 && d.getMonth() === 11; } }), h(Out, { id: 'cal-out', v: s[0] ? s[0].toDateString() : '' })),
+    h('div', { id: 'cal-r' }, h(K.Calendar, { mode: 'range', today: TODAY, value: r[0], onChange: r[1] }), h(Out, { id: 'calr-out', v: (r[0].start ? r[0].start.getDate() : '') + '-' + (r[0].end ? r[0].end.getDate() : '') })));
+}
+function Feedback() {
+  var toasts = React.useState([{ id: 2, type: 'undo', title: 'File deleted', action: true }]);
+  function rm(id) { toasts[1](toasts[0].filter(function (t) { return t.id !== id; })); }
+  return h('div', null,
+    h('div', { id: 'prog', className: 'row', style: { maxWidth: 520, flexDirection: 'column' } },
+      h(K.ProgressBar, { label: 'Uploading 3 files', value: 42 }), h(K.ProgressBar, { label: 'Syncing', indeterminate: true }),
+      h(K.ProgressBar, { label: 'Import', value: 60, status: 'error', error: 'Import stopped: row 41 has no email.' }), h(K.ProgressBar, { label: 'Export', status: 'complete' })),
+    h('div', { id: 'steps' }, h(K.Steps, { label: 'Checkout', items: [{ label: 'Cart', status: 'complete' }, { label: 'Shipping', status: 'current' }, { label: 'Payment', status: 'upcoming' }] })),
+    h(K.NotificationStack, null, toasts[0].map(function (t) {
+      return h(K.Notification, { key: t.id, type: t.type, title: t.title, duration: t.duration, action: t.action ? { label: 'Undo', onClick: function () { rm(t.id); } } : undefined, onDismiss: function () { rm(t.id); } });
+    })),
+    h('button', { id: 'toast-add', style: { minHeight: 24, minWidth: 24 }, onClick: function () { toasts[1]([{ id: 1, type: 'success', title: 'Project saved', duration: 1500 }].concat(toasts[0])); } }, 'Add toast'),
+    h(Out, { id: 'toast-count', v: toasts[0].length }));
+}
+function Overlays() {
+  var d = React.useState(false); var dirty = React.useState(false); var c = React.useState(false); var ran = React.useState('');
+  return h('div', { className: 'row' },
+    h(K.Button, { className: 'open-drawer', variant: 'secondary', onClick: function () { d[1](true); } }, 'Edit details'),
+    h(K.Drawer, { open: d[0], dirty: dirty[0], onClose: function () { d[1](false); dirty[1](false); }, title: 'Edit details', footer: h(K.Button, { onClick: function () { d[1](false); } }, 'Save') },
+      h(K.TextField, { label: 'Project name', onChange: function () { dirty[1](true); } })),
+    h(K.Button, { className: 'open-cmdk', variant: 'secondary', leading: h(K.Icon, { name: 'search' }), onClick: function () { c[1](true); } }, 'Search commands'),
+    h(K.CommandPalette, { open: c[0], onClose: function () { c[1](false); }, onRun: function (id) { ran[1](id); }, recent: ['new'], commands: [
+      { id: 'new', label: 'New project', icon: 'plus', shortcut: '⌘N' }, { id: 'inv', label: 'Invite people', icon: 'users' }, { id: 'set', label: 'Settings', icon: 'settings', hint: 'Account and workspace' }, { id: 'theme', label: 'Switch theme', icon: 'moon' }] }),
+    h(Out, { id: 'cmdk-out', v: ran[0] }));
+}
+function App() {
+  return h(K.AppShell, { layout: 'sidebar', header: h('strong', null, 'Acme'), sidebar: h('div', { style: { padding: 8 } }, 'Sidebar'), footer: '© Acme' },
+    h(K.PageHeading, { title: 'StateKit test page', description: 'Layout, navigation, feedback and overlay components.', breadcrumbs: h(K.Breadcrumbs, { label: 'Page path', items: [{ label: 'Home', href: '#' }, { label: 'Tests' }] }), actions: h(K.Button, null, 'Primary action') }),
+    h(K.Container, { width: 'wide' },
+      h('section', null, h('h2', { className: 'heading-s' }, 'Layout'), h(K.Divider), h(K.Divider, { label: 'or' }),
+        h(K.MediaObject, { media: h(K.Avatar, { name: 'Tarah Cotta', size: 48, nameShown: true }), title: 'Tarah Cotta' }, 'Lead designer.'),
+        h(K.ListContainer, { type: 'separated', label: 'Shortcuts' }, h(K.ListItem, { title: 'One' }), h(K.ListItem, { title: 'Two' }))),
+      h('section', null, h('h2', { className: 'heading-s' }, 'Navigation'), h(Navs), h(Crumbs), h(Pager), h(Side)),
+      h('section', null, h('h2', { className: 'heading-s' }, 'Actions and forms'), h(Menu), h(Forms)),
+      h('section', null, h('h2', { className: 'heading-s' }, 'Data display'), h(Data), h(Cal)),
+      h('section', null, h('h2', { className: 'heading-s' }, 'Feedback and overlays'), h(Feedback), h(Overlays))));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

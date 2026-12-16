@@ -1,5 +1,23 @@
 # Component guidelines
 
+## ActionPanel
+
+One consequential action with a heading that says what it does, a sentence on the consequence, and the button.
+
+## States
+- **Default** and **Destructive** (red border, danger Button).
+- **Blocked**: `blockedReason` says what to change first. Point the Button's `disabledReasonId` at `blockedReasonId`.
+- **Loading**: put `loading` on the Button.
+- **Success**: `success` text appears beside the action.
+
+## Rules
+- The heading names the action ("Delete project"), never "Danger zone".
+- The description states what is lost and for whom ("Removes the project and its 31 files for everyone").
+
+## Accessibility
+- The section is named by its heading.
+- Success is announced politely and focus stays on the action (WCAG 4.1.3).
+
 ## Alert
 
 An inline message about the page or a task: what happened, what it means, and what to do next.
@@ -21,6 +39,39 @@ An inline message about the page or a task: what happened, what it means, and wh
 - The icon is decorative. The tone is also in the title, so color is never the only signal.
 - The dismiss button is 24×24 (WCAG 2.5.8) with `aria-label="Dismiss"`. Override it with `dismissLabel` to name what's being dismissed.
 
+## AppShell
+
+The page frame: header, navigation, main content and footer, as real landmarks, with a skip link first.
+
+## Layouts
+- **stacked**: header on top, content below. Small apps and marketing pages.
+- **sidebar**: navigation in a left column. Apps with more than five destinations.
+- **multi-column**: sidebar plus an `aside` for secondary content (filters, details).
+
+## Rules
+- One AppShell per page. Put page content in `children`; it renders inside `<main>`.
+- Below 768px the sidebar moves behind a header menu button. Keep the header short enough for 320px.
+- Don't put primary actions in the footer.
+
+## Accessibility
+- The first Tab stop is "Skip to main content", which moves focus to `<main>` (WCAG 2.4.1).
+- `header`, `main`, `footer` and the optional `aside` (named by `asideLabel`) are landmarks.
+- The narrow-screen menu button has `aria-expanded` and `aria-controls`. Esc closes the menu and returns focus to the button.
+
+## Avatar
+
+A person's photo, falling back to initials, then a generic glyph. **AvatarGroup** overlaps several.
+
+## Rules
+- Sizes 24, 32 and 48.
+- Set `nameShown` when the name is printed next to it, so screen readers don't hear the name twice.
+- Status (online, away, busy, offline) is a dot plus words, never the dot alone.
+
+## Accessibility
+- The image's alt is the person's name, or empty with `nameShown` (WCAG 1.1.1).
+- A broken image falls back to initials.
+- AvatarGroup's "+3" is named "3 more people".
+
 ## Badge
 
 A short, read-only status label: Draft, In review, Published, Failed.
@@ -36,6 +87,20 @@ A short, read-only status label: Draft, In review, Published, Failed.
 
 ## Accessibility
 - Every tone's text passes 4.5:1 on its own tint in both themes. Watch for one placement: a neutral badge on a row in its hover state shares the same `bg-subtle` fill, so the pill disappears. Use `dot` there, or the accent tone.
+
+## Breadcrumbs
+
+Where this page sits in the hierarchy.
+
+## Rules
+- Start at the top level, end at the current page.
+- Over `maxItems` (4), the middle collapses behind a "…" button.
+- Don't use breadcrumbs for steps in a flow; use Steps.
+
+## Accessibility
+- `nav` named "Breadcrumb" with an ordered list.
+- The current page has `aria-current="page"` and isn't a link.
+- The "…" button is named "Show 2 more breadcrumbs".
 
 ## Button
 
@@ -93,6 +158,21 @@ The selected style and the behavior must match. A check says "several can be on"
 ## The consumer provides
 - `label` (always; hide it with `labelHidden` only when a visible heading already names the group), `options`, `value` and `onChange`.
 
+## Calendar
+
+A month grid for one date or a range, with a typed date field beside it.
+
+## Rules
+- Always keep the typed field (`showInput`) unless the date has a typed field elsewhere: typing is faster than navigating months.
+- Mark unavailable days with `min`, `max` or `isDateDisabled`.
+- Range: the first pick is the start, the second the end. Picking a day before the start moves the start.
+
+## Accessibility
+- `role="grid"` with one Tab stop. Arrows move by day and week, PageUp/PageDown by month (Shift for a year), Home/End to the week's edges, Enter or Space selects.
+- Each day is named in full ("Wednesday, December 16, 2026"), with "start of range", "end of range" or "unavailable" added.
+- Selections are announced; today has `aria-current="date"`.
+- Days shrink to 34px at 320px, still above 24px (WCAG 2.5.8).
+
 ## Card
 
 A bordered surface that groups related content, with optional header, actions and footer.
@@ -149,6 +229,125 @@ Type to filter. ↓ opens the list and moves down, ↑ moves up, Enter chooses, 
 - `label`, `options` (with optional `description` per option), `helper` or `error`.
 - `value` and `onChange`, called with the option's value, or `null` when cleared.
 
+## CommandPalette
+
+Search and run commands from one box.
+
+## Rules
+- Always pair the shortcut (⌘K) with a visible button that opens it.
+- Show recent commands before the user types.
+- `keywords` lets a command match words not in its label.
+
+## Accessibility
+- A modal dialog holding a combobox and a listbox. Focus starts in the search box.
+- ↑/↓ move, Enter runs, Esc closes and returns focus to what opened it.
+- The result count is announced ("3 results", "No results").
+
+## DataList
+
+A list of records with every state: loading, empty, error, partial and success. Rows are **ListItem**s.
+
+## States
+- **Loading**: skeleton rows plus "Loading" for screen readers.
+- **Empty**: first use (what goes here and how to add one) or no results (how to widen the search). Pass `empty`.
+- **Error**: what failed, with `onRetry`.
+- **Partial**: the rows that loaded, with a warning above them.
+
+## Rules
+- Row actions are always visible and in the Tab order, never hover-only.
+- The title is a real link when the row opens something (`href`).
+
+## Accessibility
+- Named by its title. Errors use `role="alert"`; the loading list sets `aria-busy`.
+
+## DescriptionList
+
+Read-only facts as term and value pairs, with an optional Edit per row.
+
+## Rules
+- Two-column stacks to one column under 480px. Long values wrap; they never truncate.
+- An empty value says "Not set" (`emptyText`), never a blank.
+- `onEdit` adds an Edit button per row; editing happens in a Drawer or inline form.
+
+## Accessibility
+- Built as `dl`, `dt` and `dd`.
+- Each Edit button is named "Edit <term>" (WCAG 2.4.6).
+
+## Drawer
+
+A side panel for details or editing without leaving the page.
+
+## States
+- Details, Edit, Unsaved changes (`dirty`) and Loading.
+
+## Rules
+- Title names the object or task. Footer holds Save and Cancel.
+- With `dirty`, closing first asks to discard, inside the drawer.
+- Full width under 480px.
+
+## Accessibility
+- A native `<dialog>` named by its heading. Modal by default: focus moves in, Tab wraps, Esc closes and focus returns to the trigger.
+- `modal={false}` leaves the page usable and doesn't trap focus.
+- The close button is named "Close".
+
+## DropdownMenu
+
+A menu button: a short list of actions for one object.
+
+## Rules
+- Actions only. For picking a value use Select or Combobox; for navigation use links.
+- Five to seven items. Put destructive items last and mark them `destructive`.
+- Shortcuts are shown but must also work on their own.
+- `checked` turns an item into a checkbox item; use it for view options, not for settings that need saving.
+
+## Accessibility
+- WAI-ARIA menu button: the trigger has `aria-haspopup="menu"`, `aria-expanded` and `aria-controls`.
+- Enter, Space or ↓ opens on the first item, ↑ on the last. ↑/↓ move, Home/End jump, a letter jumps to the next item starting with it.
+- Esc closes and returns focus to the trigger; Tab closes and moves on.
+- Opens upward when there isn't room below. An icon-only trigger needs `aria-label`.
+
+## Feed
+
+Recent activity: comments, events and system messages, newest first.
+
+## Rules
+- Group repeated events ("moved 3 files") with `count`.
+- Unread items show a dot and bold; system items show an icon instead of an avatar.
+- Give relative times a machine-readable `datetime`.
+
+## Accessibility
+- An ordered list named "Activity".
+- Unread is also said in words ("Unread: ").
+- New items are announced as one batch ("2 new updates"), not one by one (WCAG 4.1.3).
+
+## FormSection
+
+A titled group of fields with a footer for the submit button and save status.
+
+## Rules
+- Validate on submit, then pass `errors` (`{ fieldId, message }`) and bump `submitCount`. Also give each field its own `error`.
+- Messages say how to fix it ("Enter your name"), not what's wrong with the user.
+- `status="saving"` then `"saved"` for autosave or after submit. Don't disable the button while saving; set `loading` on it.
+
+## Accessibility
+- With `onSubmit` it renders a `<form noValidate>` named by its title.
+- After a failed submit the error summary takes focus and lists each problem as a link to its field (WCAG 3.3.1).
+- Saving and Saved are announced politely (WCAG 4.1.3).
+
+## GridList
+
+Cards in a responsive grid: files, projects, media.
+
+## Rules
+- One column at 320px; set `minColumnWidth` for wider cards.
+- The title link stretches over the whole card, so the card is one target.
+- Selection uses a checkbox per card, not the card click.
+
+## Accessibility
+- A named list. Each checkbox is named "Select <title>".
+- Thumbnails are decorative by default; the title names the card.
+- Loading sets `aria-busy` with skeleton cards.
+
 ## Icon
 
 57 outline glyphs on a 16px grid with a 1.5px stroke and round caps, drawn to match Inter at 14px. The same set is the Icon component in the Figma kit.
@@ -166,6 +365,28 @@ Type to filter. ↓ opens the list and moves down, ↑ moves up, Enter chooses, 
 
 ## The consumer provides
 - Any glyph that isn't in the set. Draw it on the same grid: 16×16 viewBox, 1.5 stroke, round caps and joins, about 1.5px inset.
+
+## Layout
+
+Four primitives: **Divider**, **Container**, **MediaObject** and **ListContainer**.
+
+## Divider
+- Plain, with a label ("or"), or with an action ("Show more").
+- Decorative by default (`aria-hidden`). Set `decorative={false}` only when the break means something a screen reader user should hear.
+
+## Container
+- Caps line length: `narrow` 640px for forms and reading, `default` 1024px, `wide` 1280px for data.
+- Pads 16px at 320px so nothing touches the screen edge.
+
+## MediaObject
+- An avatar or thumbnail beside text. Top-aligned by default so the media stays with the first line when text wraps; use `center` only for one-line rows.
+
+## ListContainer
+- `card` on a plain page, `flush` inside a Card, `separated` for standalone objects.
+- Each child becomes an `<li>`. Name the list with `label` when there's no visible heading.
+
+## Accessibility
+- Cards in a grid stack to one column at 320px (WCAG 1.4.10).
 
 ## Modal
 
@@ -187,6 +408,99 @@ A dialog that blocks the page until people respond, built on the native `<dialog
 ## The consumer provides
 - `open` and `onClose` (you control visibility), `title`, `description`, body content and `footer` buttons.
 
+## Navbar
+
+Top navigation: brand, a few links and account actions.
+
+## Rules
+- Up to five links. More belong in a Sidebar.
+- Below 768px of its own width, links move into a Menu button.
+
+## Accessibility
+- A `header` with a `nav` named "Main". The current link has `aria-current="page"`.
+- The Menu button has `aria-expanded` and `aria-controls`; Esc closes the menu and returns focus to it.
+
+## Notification
+
+A toast confirming something the user did, or reporting background work. **NotificationStack** is the region toasts render into.
+
+## Types
+- **success**: closes itself after 6 seconds.
+- **undo**: with an Undo action; stays until closed.
+- **error**: what failed and a Retry; stays until closed.
+- **progress**: a bar for background work; stays until it finishes.
+
+## Rules
+- Never use a toast for something the user must act on; use an Alert or Modal.
+- Render the NotificationStack once, when the app loads, and add toasts into it.
+
+## Accessibility
+- Announced politely and never takes focus (WCAG 4.1.3).
+- Auto-dismiss pauses while the pointer or focus is on the toast (WCAG 2.2.1), and never applies with an action.
+- Action and Close are real buttons; Close is named "Dismiss notification".
+
+## PageHeading
+
+The title of a page, section or card, with optional breadcrumbs, description, meta, actions and tabs.
+
+## Slots
+- **breadcrumbs** above the title, **meta** (dates, owner, Badges) and **description** below it.
+- **actions**: at most one primary Button. Wraps under the title on narrow screens instead of overflowing.
+- **tabs** under the heading for sub-pages.
+
+## Rules
+- `level="page"` once per page (an h1). Sections are h2, cards h3. Use `headingLevel` when the outline needs a different level, but never skip one.
+- The title names the thing ("Checkout redesign"), not the screen type ("Project details").
+
+## Accessibility
+- Real heading elements, so screen reader users can jump between them (WCAG 1.3.1, 2.4.6).
+- Actions stay in reading order after the title.
+
+## Pagination
+
+Moving through pages of results.
+
+## Rules
+- Show the range in `summary` ("Showing 41–50 of 118").
+- Use `getHref` for real links so pages can be bookmarked; use `onChange` for in-place updates.
+- Previous and Next collapse to arrows on narrow screens.
+
+## Accessibility
+- `nav` named "Pagination". The current page has `aria-current="page"`.
+- Number buttons are named "Page 6"; arrows are named "Previous page" and "Next page".
+- At the ends, Previous or Next stays visible and focusable with `aria-disabled`.
+
+## ProgressBar
+
+Progress of one task. **Steps** shows progress through a multi-step flow.
+
+## ProgressBar states
+- **active** with a value, or `indeterminate` when the end isn't known.
+- **paused**, **error** (with what failed) and **complete**.
+
+## Steps rules
+- Three to seven steps. Completed steps can link back (`href`).
+- Each step shows an icon and a word for its state.
+
+## Accessibility
+- `role="progressbar"` named by its label, with a value and `aria-valuetext`. Indeterminate drops the value and sets `aria-busy`.
+- Complete and error are announced politely (WCAG 4.1.3).
+- Steps is a `nav` with an ordered list; the current step has `aria-current="step"`.
+
+## RadioGroup
+
+One choice from two to six visible options.
+
+## Rules
+- Use when the options need to be compared side by side. More than six: Select or Combobox.
+- Pick a default only when one is safe and most likely; otherwise leave none selected and require a choice.
+- Option descriptions explain consequences ("Standard rates apply").
+
+## Accessibility
+- A `<fieldset>` with a `<legend>`, built from native radios: Tab enters and leaves, arrow keys move the choice.
+- `error` and `helper` are linked with `aria-describedby`; option descriptions are linked to their radio.
+- The whole label is the 24px+ target (WCAG 2.5.8).
+
 ## Select
 
 A native `<select>` with the kit's label, helper and error. Use it for picking one option from a known list.
@@ -201,6 +515,31 @@ A native `<select>` with the kit's label, helper and error. Use it for picking o
 ## The consumer provides
 - `label`, `options`, and `helper` or `error` text.
 - `value` and `onChange` (controlled), or `defaultValue`.
+
+## Sidebar
+
+A side column for navigation that can collapse to icons.
+
+## Rules
+- Holds a VerticalNav, with an optional header (workspace) and footer.
+- Remember the collapsed state per user.
+
+## Accessibility
+- An `aside` named "Sidebar".
+- The collapse button says what it does ("Collapse sidebar" / "Expand sidebar") and exposes `aria-expanded`.
+
+## Stat
+
+A labeled number with its trend. **StatGroup** puts several in a row.
+
+## Rules
+- The trend reads as words plus an arrow ("Up 12% vs last month").
+- `sentiment` colors it: up is good by default, but set `sentiment="bad"` for churn or cost.
+- No data shows a dash and says why (`noDataText`), never 0.
+
+## Accessibility
+- Color is never the only signal (WCAG 1.4.1): the arrow and the word carry the direction.
+- Built as `dl`/`dt`/`dd`; `summary` adds a screen reader sentence when the number needs context.
 
 ## Table
 
@@ -273,6 +612,20 @@ Label, then input, then helper. When `error` is set it replaces the helper, the 
 - `autoComplete` for personal data (`email`, `name`, `current-password`). WCAG 1.3.5 requires it.
 - Slot content: `leading` (decorative 16px icon) and `trailing` (an icon, or an icon button such as Show password with its own `aria-label` and a 24×24 target).
 
+## Textarea
+
+Multi-line text, with an optional character limit.
+
+## Rules
+- State the limit before typing (`maxLength` shows "Up to 280 characters").
+- Let people type past the limit and then say by how much. Never cut their text.
+- Give it enough `rows` for the expected answer.
+
+## Accessibility
+- The count is linked with `aria-describedby` but not read on every keystroke. It is announced at 20 and 10 characters left and when over (WCAG 4.1.3).
+- Over the limit becomes an error: "Shorten this to 40 characters. It's 5 over."
+- Read-only stays focusable and copyable; prefer it to disabled.
+
 ## Toggle
 
 A switch for a setting that takes effect the moment it's flipped, with no Save button.
@@ -291,3 +644,17 @@ A switch for a setting that takes effect the moment it's flipped, with no Save b
 - The label and description are wired with `aria-labelledby` and `aria-describedby`.
 - On/off doesn't rely on color alone: the knob position changes too. The off-state knob (`border-default`) and track outline meet 3:1 (WCAG 1.4.11).
 - The track is 40×24, the minimum target size.
+
+## VerticalNav
+
+A list of navigation items, grouped into optional sections.
+
+## Rules
+- Icons are optional but should be on every item or none.
+- Counts are for things that need attention (unread), not totals.
+- Sections can be `collapsible`.
+
+## Accessibility
+- A `nav` named by `label`. The current item has `aria-current="page"` plus a bar and weight, not color alone.
+- Collapsible section headings are buttons with `aria-expanded`.
+- In a collapsed Sidebar, items keep their names for screen readers and show a tooltip on hover or focus; Esc hides it (WCAG 1.4.13).
