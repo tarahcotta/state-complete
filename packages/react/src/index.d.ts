@@ -1,4 +1,4 @@
-import type { ReactNode, MouseEvent, ChangeEvent } from 'react';
+import type { ReactNode, MouseEvent, ChangeEvent, FormEvent } from 'react';
 
 /** Showcase-only: forces a visual state for documentation. Real hover/focus/press come from the browser. */
 type ForcedState = 'hover' | 'pressed' | 'focus';
@@ -276,3 +276,579 @@ export interface ButtonGroupMultipleProps extends ButtonGroupBase {
 }
 export type ButtonGroupProps = ButtonGroupSingleProps | ButtonGroupMultipleProps;
 export declare function ButtonGroup(props: ButtonGroupProps): JSX.Element;
+
+/* ---------------------------------------------------------------------------
+ * Added in 0.3.0: layout, navigation, data display, feedback and overlays.
+ * ------------------------------------------------------------------------- */
+
+type HeadingLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/** An Icon name from the kit, or your own 16px node. */
+type IconSlot = string | ReactNode;
+
+// ---- Layout
+
+export interface DividerProps {
+  /** Text in the middle of the line ("or"). */
+  label?: ReactNode;
+  /** A control in the middle of the line, e.g. a "Show more" Button. Ignored when label is set. */
+  action?: ReactNode;
+  /** Decorative by default (aria-hidden). Set false when the break carries meaning and should be announced as a separator. */
+  decorative?: boolean;
+  className?: string;
+}
+export declare function Divider(props: DividerProps): JSX.Element;
+
+export interface ContainerProps {
+  /** narrow 640px (forms, reading), default 1024px, wide 1280px (data). */
+  width?: 'narrow' | 'default' | 'wide';
+  /** Element to render. Default 'div'. */
+  as?: string;
+  className?: string;
+  children?: ReactNode;
+}
+export declare function Container(props: ContainerProps): JSX.Element;
+
+export interface MediaObjectProps {
+  /** Avatar or thumbnail. */
+  media: ReactNode;
+  title?: ReactNode;
+  /** Top (default) keeps media with the first line of long text; center suits one-line rows. */
+  align?: 'top' | 'center';
+  className?: string;
+  children?: ReactNode;
+}
+export declare function MediaObject(props: MediaObjectProps): JSX.Element;
+
+export interface ListContainerProps {
+  /** card on a plain page, flush inside a card, separated for standalone objects. Default 'card'. */
+  type?: 'card' | 'flush' | 'separated';
+  /** Names the list for screen readers. */
+  label?: string;
+  className?: string;
+  /** Each child becomes one list item. */
+  children?: ReactNode;
+}
+export declare function ListContainer(props: ListContainerProps): JSX.Element;
+
+export interface PageHeadingProps {
+  title: ReactNode;
+  /** page (h1), section (h2) or card (h3). Default 'page'. */
+  level?: 'page' | 'section' | 'card';
+  /** Override the heading level so none are skipped. */
+  headingLevel?: HeadingLevel;
+  description?: ReactNode;
+  /** Breadcrumbs slot, above the title. */
+  breadcrumbs?: ReactNode;
+  /** Meta slot: dates, owners, Badges. */
+  meta?: ReactNode;
+  /** Actions slot: one primary Button at most. Wraps below the title on narrow screens. */
+  actions?: ReactNode;
+  /** Tabs slot, under the heading. */
+  tabs?: ReactNode;
+  className?: string;
+}
+export declare function PageHeading(props: PageHeadingProps): JSX.Element;
+
+export interface AppShellProps {
+  /** Default 'sidebar' when a sidebar is passed, else 'stacked'. multi-column adds an aside. */
+  layout?: 'stacked' | 'sidebar' | 'multi-column';
+  /** Header slot (brand, search, account). */
+  header?: ReactNode;
+  /** Navigation slot, usually a Sidebar or VerticalNav. Below 768px it opens from a header menu button. */
+  sidebar?: ReactNode;
+  /** Name of the menu button that opens the sidebar on narrow screens. Default 'Navigation'. */
+  sidebarLabel?: string;
+  /** Secondary column, multi-column layout only. */
+  aside?: ReactNode;
+  asideLabel?: string;
+  footer?: ReactNode;
+  /** Default 'Skip to main content'. */
+  skipLinkLabel?: string;
+  className?: string;
+  /** Main content. */
+  children?: ReactNode;
+}
+export declare function AppShell(props: AppShellProps): JSX.Element;
+
+// ---- Actions
+
+export interface DropdownMenuItem {
+  label: ReactNode;
+  value?: string;
+  /** Leading icon. Ignored when checked is set. */
+  icon?: IconSlot;
+  /** Shown, not announced: the shortcut must also work on its own. */
+  shortcut?: string;
+  /** Makes the item a menuitemcheckbox. */
+  checked?: boolean;
+  disabled?: boolean;
+  /** Red text. Put destructive items last, after a gap. */
+  destructive?: boolean;
+  onSelect?: (item: DropdownMenuItem) => void;
+}
+export interface DropdownMenuProps {
+  /** Trigger text. Leave out for an icon-only trigger and set aria-label. */
+  label?: ReactNode;
+  'aria-label'?: string;
+  items: DropdownMenuItem[];
+  /** Trigger style. Default 'secondary'. */
+  variant?: 'primary' | 'secondary';
+  /** Leading icon on the trigger. */
+  leading?: ReactNode;
+  /** Trailing trigger icon name. Default 'chevron-down'. */
+  icon?: string;
+  /** Align the menu to the trigger's end edge. */
+  align?: 'start' | 'end';
+  onSelect?: (value: string | undefined, item: DropdownMenuItem) => void;
+  className?: string;
+}
+export declare function DropdownMenu(props: DropdownMenuProps): JSX.Element;
+
+// ---- Forms
+
+export interface RadioOption { value: string; label: ReactNode; description?: ReactNode; disabled?: boolean; }
+export interface RadioGroupProps {
+  /** The legend. Always visible. */
+  label: ReactNode;
+  options: RadioOption[];
+  value?: string | null;
+  defaultValue?: string | null;
+  name?: string;
+  helper?: string;
+  /** Replaces helper; marks the group invalid. */
+  error?: string;
+  required?: boolean;
+  disabled?: boolean;
+  orientation?: 'vertical' | 'horizontal';
+  onChange?: (value: string, option: RadioOption) => void;
+  className?: string;
+}
+export declare function RadioGroup(props: RadioGroupProps): JSX.Element;
+
+export interface TextareaProps {
+  label: string;
+  helper?: string;
+  error?: string;
+  optional?: boolean;
+  required?: boolean;
+  /** States the limit before typing, shows "n / max", announces at 20 and 10 left and when over. Over the limit becomes an error. */
+  maxLength?: number;
+  rows?: number;
+  name?: string;
+  value?: string;
+  defaultValue?: string;
+  placeholder?: string;
+  disabled?: boolean;
+  readOnly?: boolean;
+  state?: 'hover' | 'focus';
+  onChange?: (e: ChangeEvent<HTMLTextAreaElement>) => void;
+  className?: string;
+}
+export declare function Textarea(props: TextareaProps): JSX.Element;
+
+export interface ActionPanelProps {
+  /** Names the action: "Delete project", not "Danger zone". */
+  title: ReactNode;
+  description?: ReactNode;
+  /** The one Button. */
+  action: ReactNode;
+  tone?: 'default' | 'destructive';
+  /** What to change before the action is available. Point the Button's disabledReasonId at blockedReasonId. */
+  blockedReason?: ReactNode;
+  blockedReasonId?: string;
+  /** Announced politely; focus stays on the action. */
+  success?: ReactNode;
+  /** Default 3. */
+  headingLevel?: HeadingLevel;
+  className?: string;
+}
+export declare function ActionPanel(props: ActionPanelProps): JSX.Element;
+
+export interface FormError { fieldId: string; message: string; }
+export interface FormSectionProps {
+  title: ReactNode;
+  description?: ReactNode;
+  /** Renders a <form noValidate>. Without it the section is a plain <section>. */
+  onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
+  /** After a failed submit: a summary that links to each field takes focus. */
+  errors?: FormError[];
+  /** Increment on each submit so the summary takes focus again. */
+  submitCount?: number;
+  /** Announced politely in the footer. */
+  status?: 'idle' | 'saving' | 'saved';
+  savingText?: string;
+  savedText?: string;
+  /** Footer slot: the submit Button. */
+  actions?: ReactNode;
+  /** Default 2. */
+  headingLevel?: HeadingLevel;
+  className?: string;
+  children?: ReactNode;
+}
+export declare function FormSection(props: FormSectionProps): JSX.Element;
+
+// ---- Data display
+
+export interface AvatarProps {
+  /** Used for the alt text and the initials. */
+  name?: string;
+  src?: string;
+  size?: 24 | 32 | 48;
+  /** The name is printed beside the avatar, so the image is decorative. */
+  nameShown?: boolean;
+  /** A dot plus words for screen readers. */
+  status?: 'online' | 'away' | 'busy' | 'offline';
+  loading?: boolean;
+  /** Name when there is no name. Default 'Unknown person'. */
+  fallbackLabel?: string;
+  className?: string;
+}
+export declare function Avatar(props: AvatarProps): JSX.Element;
+
+export interface AvatarGroupProps {
+  people: Array<{ id?: string | number; name: string; src?: string }>;
+  /** Shown before "+n". Default 3. */
+  max?: number;
+  size?: 24 | 32 | 48;
+  /** Default "<n> people". */
+  label?: string;
+  className?: string;
+}
+export declare function AvatarGroup(props: AvatarGroupProps): JSX.Element;
+
+export interface ListItemProps {
+  title: ReactNode;
+  /** Makes the title a real link. */
+  href?: string;
+  meta?: ReactNode;
+  /** Shows an Avatar for this name. */
+  avatar?: string;
+  /** Leading slot; replaces avatar. */
+  leading?: ReactNode;
+  /** Trailing actions. Always visible and in the Tab order, never hover-only. */
+  trailing?: ReactNode;
+  selected?: boolean;
+  className?: string;
+}
+export declare function ListItem(props: ListItemProps): JSX.Element;
+
+export interface DataListProps {
+  title?: ReactNode;
+  /** Names the list when there's no title. */
+  label?: string;
+  /** Header actions slot. */
+  actions?: ReactNode;
+  loading?: boolean;
+  loadingRows?: number;
+  /** What failed. Shows a retry when onRetry is set. */
+  error?: ReactNode;
+  /** Some rows failed: a warning above the rows that loaded. */
+  partial?: ReactNode;
+  onRetry?: () => void;
+  retryLabel?: string;
+  /** Empty state for first use or no results: what goes here and one way to add it. */
+  empty?: ReactNode;
+  headingLevel?: HeadingLevel;
+  className?: string;
+  /** ListItems. */
+  children?: ReactNode;
+}
+export declare function DataList(props: DataListProps): JSX.Element;
+
+export interface DescriptionItem { term: ReactNode; detail?: ReactNode; key?: string; onEdit?: () => void; }
+export interface DescriptionListProps {
+  items: DescriptionItem[];
+  /** two-column stacks under 480px. */
+  layout?: 'two-column' | 'stacked';
+  /** Shown for an empty detail. Default 'Not set'. */
+  emptyText?: string;
+  loading?: boolean;
+  loadingRows?: number;
+  className?: string;
+}
+export declare function DescriptionList(props: DescriptionListProps): JSX.Element;
+
+export interface FeedItem {
+  id: string | number;
+  type?: 'comment' | 'event' | 'system';
+  /** Person who did it. Not shown for system items. */
+  actor?: string;
+  avatar?: string;
+  /** System icon name. Default 'info'. */
+  icon?: string;
+  text: ReactNode;
+  /** Comment body. */
+  body?: ReactNode;
+  /** Shown time ("2h ago") and its machine-readable value. */
+  time?: string;
+  datetime?: string;
+  /** Grouped events: "(3)". */
+  count?: number;
+  unread?: boolean;
+}
+export interface FeedProps {
+  items: FeedItem[];
+  /** Default 'Activity'. */
+  label?: string;
+  className?: string;
+}
+export declare function Feed(props: FeedProps): JSX.Element;
+
+export interface GridItem {
+  id: string | number;
+  title: ReactNode;
+  meta?: ReactNode;
+  /** The title link stretches over the whole card. */
+  href?: string;
+  image?: string;
+  /** Empty by default: the title already names the card. */
+  imageAlt?: string;
+  /** Placeholder icon when there's no image. */
+  icon?: string;
+}
+export interface GridListProps {
+  items: GridItem[];
+  label: string;
+  /** Selection adds a "Select <title>" checkbox per card. */
+  selected?: Array<string | number>;
+  onSelectionChange?: (ids: Array<string | number>) => void;
+  /** Default 220. One column at 320px. */
+  minColumnWidth?: number;
+  loading?: boolean;
+  loadingCount?: number;
+  empty?: ReactNode;
+  className?: string;
+}
+export declare function GridList(props: GridListProps): JSX.Element;
+
+export interface StatProps {
+  label: ReactNode;
+  /** Empty shows "—" plus noDataText. */
+  value?: ReactNode;
+  trend?: 'up' | 'down' | 'neutral';
+  /** "12%". Read as "Up 12%". */
+  change?: string;
+  /** "vs last month". */
+  period?: string;
+  /** Colors the trend; never the only signal. Default: up good, down bad. */
+  sentiment?: 'good' | 'bad' | 'neutral';
+  noDataText?: string;
+  /** Extra sentence for screen readers only. */
+  summary?: string;
+  loading?: boolean;
+  className?: string;
+}
+export declare function Stat(props: StatProps): JSX.Element;
+export declare function StatGroup(props: { label: string; className?: string; children?: ReactNode }): JSX.Element;
+
+export interface DateRange { start: Date | null; end: Date | null; }
+interface CalendarBase {
+  min?: Date;
+  max?: Date;
+  isDateDisabled?: (d: Date) => boolean;
+  /** 0 Sunday (default) … 6. */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  locale?: string;
+  /** Defaults to now. */
+  today?: Date;
+  /** The typed YYYY-MM-DD field beside the grid. Default true. */
+  showInput?: boolean;
+  /** Label of the typed field in single mode. Default 'Date'. */
+  inputLabel?: string;
+  className?: string;
+}
+export interface CalendarSingleProps extends CalendarBase {
+  mode?: 'single';
+  value?: Date | null;
+  defaultValue?: Date | null;
+  onChange?: (value: Date) => void;
+}
+export interface CalendarRangeProps extends CalendarBase {
+  mode: 'range';
+  value?: DateRange;
+  defaultValue?: DateRange;
+  onChange?: (value: DateRange) => void;
+}
+export declare function Calendar(props: CalendarSingleProps | CalendarRangeProps): JSX.Element;
+
+// ---- Feedback
+
+export interface ProgressBarProps {
+  label: ReactNode;
+  value?: number;
+  /** Default 100. */
+  max?: number;
+  /** No known end: drops the value and sets aria-busy. */
+  indeterminate?: boolean;
+  /** complete and error are announced. */
+  status?: 'active' | 'paused' | 'error' | 'complete';
+  /** What failed and what to do. Shown under the bar when status is error. */
+  error?: string;
+  helper?: ReactNode;
+  valueText?: string;
+  completeText?: string;
+  className?: string;
+}
+export declare function ProgressBar(props: ProgressBarProps): JSX.Element;
+
+export interface Step { label: ReactNode; status?: 'complete' | 'current' | 'upcoming' | 'error'; description?: ReactNode; href?: string; }
+export interface StepsProps {
+  items: Step[];
+  /** Default 'Progress'. */
+  label?: string;
+  orientation?: 'horizontal' | 'vertical';
+  className?: string;
+}
+export declare function Steps(props: StepsProps): JSX.Element;
+
+export interface NotificationProps {
+  type?: 'success' | 'undo' | 'error' | 'progress';
+  title: ReactNode;
+  /** 0–100, progress type only. */
+  progress?: number;
+  action?: { label: string; onClick: () => void };
+  /** Milliseconds. Default 6000, or 0 (stays) with an action, error or progress. Paused on hover and focus. */
+  duration?: number;
+  onDismiss?: (reason: 'timeout' | 'close') => void;
+  dismissLabel?: string;
+  className?: string;
+  children?: ReactNode;
+}
+export declare function Notification(props: NotificationProps): JSX.Element;
+export declare function NotificationStack(props: { label?: string; className?: string; children?: ReactNode }): JSX.Element;
+
+// ---- Overlays
+
+export type CloseReason = 'escape' | 'close' | 'backdrop' | 'discard' | 'run';
+export interface DrawerProps {
+  open: boolean;
+  onClose?: (reason: CloseReason) => void;
+  title: ReactNode;
+  description?: ReactNode;
+  side?: 'right' | 'left';
+  /** Default true. false leaves the page usable and doesn't trap focus. */
+  modal?: boolean;
+  /** Closing asks to discard first, inside the drawer. */
+  dirty?: boolean;
+  discardText?: string;
+  discardLabel?: string;
+  keepLabel?: string;
+  closeLabel?: string;
+  /** Default true. */
+  closeOnBackdrop?: boolean;
+  loading?: boolean;
+  /** Footer slot: Save and Cancel. */
+  footer?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
+export declare function Drawer(props: DrawerProps): JSX.Element;
+
+export interface Command {
+  id: string;
+  label: ReactNode;
+  hint?: ReactNode;
+  icon?: IconSlot;
+  shortcut?: string;
+  /** Extra words that match the search. */
+  keywords?: string;
+  onRun?: (cmd: Command) => void;
+}
+export interface CommandPaletteProps {
+  open: boolean;
+  onClose?: (reason: CloseReason) => void;
+  commands: Command[];
+  /** Ids shown before the user types. */
+  recent?: string[];
+  recentLabel?: string;
+  onRun?: (id: string, cmd: Command) => void;
+  onQueryChange?: (q: string) => void;
+  loading?: boolean;
+  placeholder?: string;
+  emptyText?: string;
+  label?: string;
+}
+export declare function CommandPalette(props: CommandPaletteProps): JSX.Element;
+
+// ---- Navigation
+
+export interface Crumb { label: ReactNode; href?: string; onClick?: (e: MouseEvent<HTMLAnchorElement>) => void; }
+export interface BreadcrumbsProps {
+  /** The last item is the current page. */
+  items: Crumb[];
+  /** Over this, the middle collapses behind a named button. Default 4. */
+  maxItems?: number;
+  label?: string;
+  className?: string;
+}
+export declare function Breadcrumbs(props: BreadcrumbsProps): JSX.Element;
+
+export interface PaginationProps {
+  /** 1-based. */
+  page: number;
+  pageCount: number;
+  /** Pages either side of the current one. Default 1. */
+  siblingCount?: number;
+  /** Renders links. */
+  getHref?: (page: number) => string;
+  onChange?: (page: number) => void;
+  /** "Showing 41–50 of 118". */
+  summary?: ReactNode;
+  label?: string;
+  className?: string;
+}
+export declare function Pagination(props: PaginationProps): JSX.Element;
+
+export interface NavLink { label: ReactNode; href: string; current?: boolean; onClick?: (e: MouseEvent<HTMLAnchorElement>) => void; }
+export interface NavbarProps {
+  brand?: ReactNode;
+  links: NavLink[];
+  actions?: ReactNode;
+  /** Own width below which links move into a menu. Default 768. */
+  breakpoint?: number;
+  menuLabel?: string;
+  label?: string;
+  sticky?: boolean;
+  className?: string;
+}
+export declare function Navbar(props: NavbarProps): JSX.Element;
+
+export interface VerticalNavItem {
+  label: ReactNode;
+  /** Renders a link; without it, a button. */
+  href?: string;
+  icon?: IconSlot;
+  count?: number;
+  current?: boolean;
+  disabled?: boolean;
+  onClick?: (e: MouseEvent<HTMLElement>) => void;
+}
+export interface VerticalNavSection {
+  heading?: ReactNode;
+  collapsible?: boolean;
+  /** Default true. */
+  defaultExpanded?: boolean;
+  items: VerticalNavItem[];
+}
+export interface VerticalNavProps {
+  sections: VerticalNavSection[];
+  label?: string;
+  /** Icon-only. Defaults to the surrounding Sidebar's state. */
+  collapsed?: boolean;
+  className?: string;
+}
+export declare function VerticalNav(props: VerticalNavProps): JSX.Element;
+
+export interface SidebarProps {
+  collapsed?: boolean;
+  defaultCollapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  /** The collapse button reads "Collapse <name>". Default 'sidebar'. */
+  collapseName?: string;
+  label?: string;
+  header?: ReactNode;
+  footer?: ReactNode;
+  className?: string;
+  children?: ReactNode;
+}
+export declare function Sidebar(props: SidebarProps): JSX.Element;

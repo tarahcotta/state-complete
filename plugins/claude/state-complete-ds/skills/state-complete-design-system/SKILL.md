@@ -9,7 +9,7 @@ Apply this system to any UI work. Every component ships every state it can be in
 
 ## Sources (read only what the task needs)
 - `references/tokens.json`: all tokens. Colors carry `light` and `dark` values; spacing, radius, type and the focus-ring shadow follow.
-- `references/components.md`: usage rules for Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card and Icon.
+- `references/components.md`: usage rules for every component in the kit (Button to VerticalNav), one section each.
 - `references/index.d.ts`: component props.
 - `references/bundle.js` + `references/bundle.css`: a working React 18 implementation on `window.StateKit` (no build step). Reuse it in HTML artifacts and prototypes instead of rewriting components. Load React 18 UMD from jsDelivr first.
 - `references/icons.json`: 57 outline glyphs (16×16 viewBox, 1.5 stroke, `currentColor`), keyed by name.

@@ -9,7 +9,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 | **HCI laws** | [HCI Laws Reference](https://www.figma.com/community/file/1714108171789452010/hci-laws-reference): 19 laws in 5 groups, each with its evidence, a diagram, how to design for it and where it shows up in this kit |
 | **Research boards (FigJam)** | [Heuristic Evaluation Board](https://www.figma.com/community/file/1714063056378856103): Nielsen's 10 heuristics, severity, fix-first table · [Usability Test Synthesis Board](https://www.figma.com/community/file/1714087993026211524): study plan with predictions, session notes, affinity map, findings to fixes |
 | **Tokens** | [`tokens/tokens.json`](tokens/tokens.json) → [`tokens/tokens.css`](tokens/tokens.css) |
-| **React** | [`packages/react`](packages/react): Button, TextField, Checkbox, Toggle, Badge, Alert, Tabs, Card, Icon, Select, Combobox, Modal, Table, ButtonGroup |
+| **React** | [`packages/react`](packages/react): a counterpart for every component page in the Figma kit (46 exports), from Button and Table to Calendar, Drawer and CommandPalette |
 | **Code Connect** | [`packages/react/code-connect`](packages/react/code-connect): Figma → React mappings for Dev Mode (Figma Organization and Enterprise plans) |
 | **Fonts** | [`fonts`](fonts): Inter (OFL 1.1) and Roboto Mono (Apache 2.0), self-hosted variable woff2 |
 | **Icons** | [`icons`](icons): 57 outline glyphs, 16px grid, 1.5px stroke |
