@@ -181,7 +181,8 @@ export interface ComboboxProps {
   emptyText?: string;
   /** Error shown when people leave text that matches no option. Default "Choose an option from the list, or clear this field." */
   unmatchedText?: string;
-  onChange?: (value: string | null, option: ComboboxOption | null) => void;
+  /** value is null both when the field is empty and when its text matches no option. In the second case info.unmatched holds the text: don't save then. */
+  onChange?: (value: string | null, option: ComboboxOption | null, info?: { unmatched: string }) => void;
 }
 /** WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. Typed text that matches nothing stays on blur, with an error and a null value. */
 export declare function Combobox(props: ComboboxProps): JSX.Element;

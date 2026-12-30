@@ -243,32 +243,37 @@
     var os = React.useState(false); var open = os[0] && !props.disabled;
     var as = React.useState(-1); var active = as[0];
     var us = React.useState(false); var unmatched = us[0];
-    var inputRef = React.useRef(null); var keepText = React.useRef(false);
+    var inputRef = React.useRef(null); var keepText = React.useRef(false); var reported = React.useRef(false);
     React.useEffect(function () { if (keepText.current && !selected) { keepText.current = false; return; } keepText.current = false; us[1](false); if (!os[0]) qs[1](selected ? textOf(selected.label) : ''); }, [value]);
     React.useEffect(function () { if (open && active >= 0) { var el = document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } }, [active, open]);
     var typed = selected ? query !== textOf(selected.label) : query !== '';
     var q = query.trim().toLowerCase();
     var filtered = !typed || !q ? opts : opts.filter(function (o) { return textOf(o.label).toLowerCase().indexOf(q) !== -1; });
-    var error = props.error || (unmatched ? (props.unmatchedText || 'Choose an option from the list, or clear this field.') : null);
+    var unmatchedMsg = unmatched ? (props.unmatchedText || 'Choose an option from the list, or clear this field.') : '';
+    /* Native validity: a form's own submit stops here and moves focus to this input. Forms with noValidate can read it with checkValidity(). */
+    React.useEffect(function () { if (inputRef.current) inputRef.current.setCustomValidity(unmatchedMsg); }, [unmatchedMsg]);
+    var error = props.error || unmatchedMsg;
     var invalid = !!error; var msg = error || props.helper;
-    function commit(o) { us[1](false); if (!controlled) vs[1](o ? o.value : null); if (props.onChange) props.onChange(o ? o.value : null, o); qs[1](o ? textOf(o.label) : ''); os[1](false); as[1](-1); }
+    function commit(o) { reported.current = false; us[1](false); if (!controlled) vs[1](o ? o.value : null); if (props.onChange) props.onChange(o ? o.value : null, o); qs[1](o ? textOf(o.label) : ''); os[1](false); as[1](-1); }
     function onKey(e) {
       var n = filtered.length;
       if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { os[1](true); as[1](n ? 0 : -1); } else as[1](n ? (active + 1) % n : -1); }
       else if (e.key === 'ArrowUp') { e.preventDefault(); if (!open) { os[1](true); as[1](n - 1); } else as[1](n ? (active - 1 + n) % n : -1); }
-      else if (e.key === 'Enter') { if (open && active >= 0 && filtered[active]) { e.preventDefault(); commit(filtered[active]); } }
+      else if (e.key === 'Enter') { if (open && active >= 0 && filtered[active]) { e.preventDefault(); commit(filtered[active]); } else if (typed) { e.preventDefault(); settle(); } }
       else if (e.key === 'Escape') { if (open) { e.preventDefault(); os[1](false); as[1](-1); } else if (query) { e.preventDefault(); commit(null); } }
       else if (e.key === 'Tab') { os[1](false); as[1](-1); }
     }
-    /* Leaving the field never throws typed text away: an exact match is chosen, an emptied field is cleared, anything else stays with an error and no value. */
-    function onBlur() {
+    /* Runs on blur, and on Enter so a form can't submit text that hasn't been checked. It never throws typed text away: an exact match is chosen, an emptied field is cleared, anything else stays with an error and no value, and onChange is told the text so a form can tell it from a blank. */
+    function settle() {
       os[1](false); as[1](-1);
-      if (!typed) return;
+      if (!typed && !reported.current) return;
       if (!q) { commit(null); return; }
+      if (unmatched) return;
       var exact = opts.filter(function (o) { return textOf(o.label).trim().toLowerCase() === q; })[0];
       if (exact) { commit(exact); return; }
-      us[1](true);
-      if (value !== null) { keepText.current = true; if (!controlled) vs[1](null); if (props.onChange) props.onChange(null, null); }
+      us[1](true); reported.current = true;
+      if (value !== null) { keepText.current = true; if (!controlled) vs[1](null); }
+      if (props.onChange) props.onChange(null, null, { unmatched: query.trim() });
     }
     var count = filtered.length;
     var status = open ? (count ? count + (count === 1 ? ' result' : ' results') : (props.emptyText || 'No matches')) : unmatched && !props.error ? textOf(msg) : '';
@@ -283,7 +288,7 @@
           'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
           'aria-invalid': invalid ? 'true' : undefined, 'aria-describedby': msg ? helpId : undefined,
           onChange: function (e) { qs[1](e.target.value); us[1](false); os[1](true); as[1](-1); },
-          onKeyDown: onKey, onBlur: onBlur,
+          onKeyDown: onKey, onBlur: settle,
           onClick: function () { if (!props.disabled) os[1](true); }
         }),
         h('button', {
