@@ -178,7 +178,7 @@ Baseline: every interactive component.
 - **4.1.2 Name, Role, Value (A):** role="combobox" with aria-expanded and aria-activedescendant for the highlighted option.
 - **4.1.3 Status Messages (AA):** The result count (“5 results”) is announced politely.
 - **2.1.1 Keyboard (A):** Arrow keys move, Enter chooses, Esc closes the list, then clears the input.
-- **3.3.1 Error Identification (A):** “No match” is shown in text, with a way forward. Text that matches nothing stays in the field, with an error.
+- **3.3.1 Error Identification (A):** “No match” is shown in text, with a way forward. Text that matches nothing stays in the field, with an error, and stops the form from saving.
 
 ### Action panel
 

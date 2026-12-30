@@ -8,6 +8,7 @@ const SMALL = ['a[href]', 'button', 'select', 'input:not([type="checkbox"]):not(
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--allow-file-access-from-files'] });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+  page.setDefaultTimeout(5000);
   const ev = (fn, arg) => page.evaluate(fn, arg);
 
   // ---- Touch: every target at least 44px, on every component of the two test pages
@@ -87,5 +88,32 @@ const SMALL = ['a[href]', 'button', 'select', 'input:not([type="checkbox"]):not(
     await ev(k => { log.length = 0; window.dlg = k; window.draw(); }, k); await page.waitForTimeout(100); await page.mouse.click(5, 5);
     ok((await ev(() => log.join())) === (closes ? k + ':backdrop' : ''), `Modal: the backdrop ${closes ? 'closes' : 'does not close'} a ${k} dialog`);
   }
+
+  // ---- Combobox in a form: Save stops while the text matches no option, and the form can tell that from a blank
+  await ev(() => {
+    document.body.innerHTML = '<div id="f"></div>';
+    const h = React.createElement, K = StateKit; window.saves = 0; window.calls = [];
+    const opts = [{ value: 'cai', label: 'Cairo' }, { value: 'osl', label: 'Oslo' }];
+    ReactDOM.createRoot(document.getElementById('f')).render(h('form', { onSubmit: e => { e.preventDefault(); window.saves++; } },
+      h(K.Button, { type: 'submit' }, 'Save'), // above the field, so the open list doesn't cover it
+      h(K.Combobox, { label: 'City', optional: true, options: opts, onChange: (v, o, info) => window.calls.push([v, info ? info.unmatched : null]) })));
+  });
+  const city = page.locator('#f input'), save = page.locator('#f button[type=submit]');
+  const seen = () => ev(() => { const r = [window.saves, JSON.stringify(window.calls)]; window.saves = 0; window.calls = []; return r.join(' '); });
+  await save.click();
+  ok((await seen()) === '1 []', 'Combobox form: an optional field left blank saves');
+  await city.fill('Porto'); await save.click(); await page.waitForTimeout(100);
+  ok((await seen()) === '0 [[null,"Porto"]]', 'Combobox form: Save stops on unknown text, and onChange names the text');
+  ok(await city.evaluate(e => document.activeElement === e && e.value === 'Porto'), 'Combobox form: the stopped Save moves focus to the field and keeps the text');
+  await save.click(); await page.waitForTimeout(100);
+  ok((await seen()) === '0 []', 'Combobox form: a second Save still stops, and nothing is reported twice');
+  await city.fill('Lima'); await city.press('Enter'); await page.waitForTimeout(100);
+  ok((await seen()) === '0 [[null,"Lima"]]' && (await city.getAttribute('aria-invalid')) === 'true', 'Combobox form: Enter does not submit unknown text');
+  await city.fill(''); await save.click();
+  ok((await seen()) === '1 [[null,null]]', 'Combobox form: clearing the text reports a blank and Save works again');
+  await city.fill('oslo'); await city.press('Enter');
+  ok((await seen()) === '0 [["osl",null]]', 'Combobox form: Enter on an exact match chooses it');
+  await city.press('Enter');
+  ok((await seen()) === '1 []', 'Combobox form: the next Enter submits');
   await browser.close(); console.log(fails ? fails + ' failed' : 'all passed'); process.exit(fails ? 1 : 0);
 })();

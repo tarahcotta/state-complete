@@ -11,7 +11,7 @@ Fixes from the 30 Dec 2026 audit. The Figma kit, the docs and the code gave conf
 - **Touch targets are 44px.** New `size-target` token (24px, 44px in touch) on Close buttons, the Combobox toggle, page numbers, calendar days and arrows, table sort buttons and checkboxes, menu, nav and breadcrumb links. Exceptions: links inside a sentence, and calendar days on a 320px screen (44 tall, about 39 wide).
 - **Behaviour changes to check when you upgrade:**
   - Modal: a click on the backdrop no longer closes a dialog that holds a form field or a danger button. `closeOnBackdrop` overrides this either way.
-  - Combobox: leaving the field with text that matches nothing keeps the text, shows an error and sets the value to `null`. It used to restore the old value silently. An exact match is chosen, and emptying the field clears it. New `unmatchedText` prop.
+  - Combobox: leaving the field with text that matches nothing keeps the text, shows an error and sets the value to `null`. It used to restore the old value silently. An exact match is chosen, and emptying the field clears it. New `unmatchedText` prop. Unknown text also stops a form from submitting, on optional fields too, and `onChange` gets `{ unmatched: text }` as a third argument so it isn't mistaken for a blank.
   - Toggle: the root is a `<label>`, so the whole row switches it.
   - Field errors start with "Error: ". New `errorPrefix` prop for other languages.
   - Notification: only error toasts are `role="alert"`; the rest are announced politely.
