@@ -19,7 +19,8 @@ for (const bg of ['bg-canvas', 'bg-surface', 'bg-subtle', 'bg-secondary-hover', 
 for (const bg of ['bg-canvas', 'bg-surface']) for (const fg of ['text-accent', 'text-danger', 'text-success', 'text-warning']) pairs.push([fg, bg, 4.5]);
 pairs.push(['text-accent', 'bg-accent-subtle', 4.5], ['text-danger', 'bg-danger-subtle', 4.5], ['text-success', 'bg-success-subtle', 4.5], ['text-warning', 'bg-warning-subtle', 4.5]);
 for (const bg of ['bg-accent', 'bg-accent-hover', 'bg-accent-pressed', 'bg-danger', 'bg-danger-hover', 'bg-danger-pressed']) pairs.push(['text-on-accent', bg, 4.5]);
-for (const fg of ['border-default', 'border-focus', 'border-danger', 'bg-accent', 'bg-danger']) for (const bg of ['bg-canvas', 'bg-surface']) pairs.push([fg, bg, 3]);
+for (const bg of ['bg-canvas', 'bg-surface', 'bg-subtle']) pairs.push(['border-default', bg, 3]); // read-only fields sit on bg-subtle
+for (const fg of [ 'border-focus', 'border-danger', 'bg-accent', 'bg-danger']) for (const bg of ['bg-canvas', 'bg-surface']) pairs.push([fg, bg, 3]);
 
 let fails = 0;
 for (const theme of themes) for (const [fg, bg, min] of pairs) {

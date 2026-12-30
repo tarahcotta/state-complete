@@ -17,13 +17,24 @@
       h('path', { d: 'M4 4l8 8M12 4l-8 8', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round' }));
   }
 
+  /* Error messages start with the word "Error:", so the meaning never rests on color or an icon alone. errorPrefix translates it; '' turns it off. */
+  function errorText(msg, prefix) {
+    var p = prefix === undefined ? 'Error:' : prefix;
+    if (!p || (typeof msg === 'string' && msg.indexOf(p) === 0)) return msg;
+    return h('span', null, h('span', { className: 'sk-field__err-word' }, p + ' '), msg);
+  }
+
   /* Button — stays focusable when disabled (aria-disabled), so assistive tech can still find it and read its reason. */
   function Button(props) {
     var variant = props.variant || 'primary';
     var blocked = props.disabled || props.loading;
+    /* Keep the width the button had before loading, so swapping the label to "Saving…" doesn't move the layout. */
+    var ref = React.useRef(null); var width = React.useRef(0);
+    React.useEffect(function () { if (!props.loading && ref.current) width.current = ref.current.getBoundingClientRect().width; });
     function onClick(e) { if (blocked) { e.preventDefault(); return; } if (props.onClick) props.onClick(e); }
     return h('button', {
-      type: props.type || 'button',
+      ref: ref, type: props.type || 'button',
+      style: props.loading && width.current ? { minWidth: width.current } : undefined,
       className: cx('sk-btn', 'sk-btn--' + variant, props.state && 'is-' + props.state, props.className),
       'aria-disabled': props.disabled ? 'true' : undefined,
       'aria-busy': props.loading ? 'true' : undefined,
@@ -56,7 +67,7 @@
           onChange: props.onChange
         }),
         props.trailing ? h('span', { className: 'sk-field__icon' }, props.trailing) : null),
-      msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? h('span', { className: 'sk-field__err-mark', 'aria-hidden': 'true' }, '!') : null, msg) : null);
+      msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? errorText(msg, props.errorPrefix) : msg) : null);
   }
 
   /* Checkbox — native input (keyboard + form submit for free), custom box, indeterminate support. */
@@ -87,7 +98,8 @@
     var on = controlled ? props.checked : st[0];
     function flip() { if (props.disabled || props.loading) return; if (!controlled) st[1](!on); if (props.onChange) props.onChange(!on); }
     var id = useId();
-    return h('div', { className: cx('sk-toggle', props.disabled && 'is-disabled', props.state && 'is-' + props.state) },
+    /* A label around the switch makes the whole row the target. The name still comes from aria-labelledby alone. */
+    return h('label', { className: cx('sk-toggle', props.disabled && 'is-disabled', props.state && 'is-' + props.state) },
       h('span', { className: 'sk-toggle__text' },
         h('span', { id: id + '-l', className: 'sk-toggle__label' }, props.label),
         props.description ? h('span', { id: id + '-d', className: 'sk-toggle__desc' }, props.description) : null),
@@ -195,7 +207,7 @@
 
   function textOf(node) { return typeof node === 'string' || typeof node === 'number' ? String(node) : ''; }
   function fieldLabel(id, p) { return h('label', { className: 'sk-field__label', htmlFor: id }, p.label, p.optional ? h('span', { className: 'sk-field__opt' }, ' (optional)') : null); }
-  function fieldHelp(helpId, invalid, msg) { return msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? h('span', { className: 'sk-field__err-mark', 'aria-hidden': 'true' }, '!') : null, msg) : null; }
+  function fieldHelp(helpId, invalid, msg, prefix) { return msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? errorText(msg, prefix) : msg) : null; }
 
   /* Select — a native <select>: the platform picker on mobile, type-ahead and keyboard for free. Use Combobox when people need to search. */
   function Select(props) {
@@ -216,7 +228,7 @@
           props.placeholder ? h('option', { value: '', disabled: true }, props.placeholder) : null,
           (props.options || []).map(function (o) { return h('option', { key: o.value, value: o.value, disabled: o.disabled }, o.label); })),
         h(Icon, { name: 'chevron-down', className: 'sk-select__chevron' })),
-      fieldHelp(helpId, invalid, msg));
+      fieldHelp(helpId, invalid, msg, props.errorPrefix));
   }
 
   /* Combobox — WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. The result count is announced politely. */
@@ -230,14 +242,16 @@
     var qs = React.useState(selected ? textOf(selected.label) : ''); var query = qs[0];
     var os = React.useState(false); var open = os[0] && !props.disabled;
     var as = React.useState(-1); var active = as[0];
-    var inputRef = React.useRef(null);
-    React.useEffect(function () { if (!os[0]) qs[1](selected ? textOf(selected.label) : ''); }, [value]);
+    var us = React.useState(false); var unmatched = us[0];
+    var inputRef = React.useRef(null); var keepText = React.useRef(false);
+    React.useEffect(function () { if (keepText.current && !selected) { keepText.current = false; return; } keepText.current = false; us[1](false); if (!os[0]) qs[1](selected ? textOf(selected.label) : ''); }, [value]);
     React.useEffect(function () { if (open && active >= 0) { var el = document.getElementById(id + '-o' + active); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); } }, [active, open]);
     var typed = selected ? query !== textOf(selected.label) : query !== '';
     var q = query.trim().toLowerCase();
     var filtered = !typed || !q ? opts : opts.filter(function (o) { return textOf(o.label).toLowerCase().indexOf(q) !== -1; });
-    var invalid = !!props.error; var msg = props.error || props.helper;
-    function commit(o) { if (!controlled) vs[1](o ? o.value : null); if (props.onChange) props.onChange(o ? o.value : null, o); qs[1](o ? textOf(o.label) : ''); os[1](false); as[1](-1); }
+    var error = props.error || (unmatched ? (props.unmatchedText || 'Choose an option from the list, or clear this field.') : null);
+    var invalid = !!error; var msg = error || props.helper;
+    function commit(o) { us[1](false); if (!controlled) vs[1](o ? o.value : null); if (props.onChange) props.onChange(o ? o.value : null, o); qs[1](o ? textOf(o.label) : ''); os[1](false); as[1](-1); }
     function onKey(e) {
       var n = filtered.length;
       if (e.key === 'ArrowDown') { e.preventDefault(); if (!open) { os[1](true); as[1](n ? 0 : -1); } else as[1](n ? (active + 1) % n : -1); }
@@ -246,9 +260,18 @@
       else if (e.key === 'Escape') { if (open) { e.preventDefault(); os[1](false); as[1](-1); } else if (query) { e.preventDefault(); commit(null); } }
       else if (e.key === 'Tab') { os[1](false); as[1](-1); }
     }
-    function onBlur() { os[1](false); as[1](-1); qs[1](selected ? textOf(selected.label) : ''); }
+    /* Leaving the field never throws typed text away: an exact match is chosen, an emptied field is cleared, anything else stays with an error and no value. */
+    function onBlur() {
+      os[1](false); as[1](-1);
+      if (!typed) return;
+      if (!q) { commit(null); return; }
+      var exact = opts.filter(function (o) { return textOf(o.label).trim().toLowerCase() === q; })[0];
+      if (exact) { commit(exact); return; }
+      us[1](true);
+      if (value !== null) { keepText.current = true; if (!controlled) vs[1](null); if (props.onChange) props.onChange(null, null); }
+    }
     var count = filtered.length;
-    var status = open ? (count ? count + (count === 1 ? ' result' : ' results') : (props.emptyText || 'No matches')) : '';
+    var status = open ? (count ? count + (count === 1 ? ' result' : ' results') : (props.emptyText || 'No matches')) : unmatched && !props.error ? textOf(msg) : '';
     return h('div', { className: cx('sk-field', 'sk-combo', invalid && 'is-error', props.disabled && 'is-disabled', open && 'is-open') },
       fieldLabel(id, props),
       h('div', { className: 'sk-field__control' },
@@ -259,7 +282,7 @@
           'aria-autocomplete': 'list', 'aria-expanded': open ? 'true' : 'false', 'aria-controls': listId,
           'aria-activedescendant': open && active >= 0 ? id + '-o' + active : undefined,
           'aria-invalid': invalid ? 'true' : undefined, 'aria-describedby': msg ? helpId : undefined,
-          onChange: function (e) { qs[1](e.target.value); os[1](true); as[1](-1); },
+          onChange: function (e) { qs[1](e.target.value); us[1](false); os[1](true); as[1](-1); },
           onKeyDown: onKey, onBlur: onBlur,
           onClick: function () { if (!props.disabled) os[1](true); }
         }),
@@ -280,7 +303,7 @@
             on ? h(Icon, { name: 'check' }) : null);
         }) : h('li', { className: 'sk-combo__empty', role: 'presentation' }, props.emptyText || 'No matches')),
       h('div', { role: 'status', className: 'sk-sr' }, status),
-      fieldHelp(helpId, invalid, msg));
+      fieldHelp(helpId, invalid, msg, props.errorPrefix));
   }
 
   /* Modal — native <dialog> opened with showModal(): focus stays inside, the page behind is inert, Esc closes. Focus returns to the trigger. */
@@ -309,7 +332,9 @@
       }
     }, [props.open]);
     React.useEffect(function () { return function () { document.documentElement.classList.remove('sk-modal-open'); }; }, []);
-    function onMouseDown(e) { if (e.target === ref.current && dismissible && props.closeOnBackdrop !== false && props.onClose) props.onClose('backdrop'); }
+    /* A stray click must not lose typed input or dismiss a destructive question, so by default the backdrop only closes dialogs with neither. */
+    function backdropCloses() { return props.closeOnBackdrop === undefined ? !ref.current.querySelector('input, select, textarea, [contenteditable="true"], .sk-btn--danger') : props.closeOnBackdrop; }
+    function onMouseDown(e) { if (e.target === ref.current && dismissible && props.onClose && backdropCloses()) props.onClose('backdrop'); }
     /* A native modal dialog lets Tab leave for the browser's own toolbar; wrap it so focus stays in the dialog (WCAG 2.4.3, kit rule). */
     function onKeyDown(e) {
       if (e.key !== 'Tab') return;
@@ -658,7 +683,7 @@
       role: 'radiogroup', 'aria-describedby': msg ? helpId : undefined, 'aria-invalid': invalid ? 'true' : undefined, 'aria-required': props.required ? 'true' : undefined, disabled: props.disabled
     },
       h('legend', { className: 'sk-field__label' }, props.label, props.required ? h('span', { className: 'sk-field__opt' }, ' (required)') : null),
-      msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? h('span', { className: 'sk-field__err-mark', 'aria-hidden': 'true' }, '!') : null, msg) : null,
+      msg ? h('p', { id: helpId, className: 'sk-field__help' }, invalid ? errorText(msg, props.errorPrefix) : msg) : null,
       h('div', { className: 'sk-radios__list' }, (props.options || []).map(function (o) {
         var on = cv[0] === o.value; var did = id + '-' + o.value + '-d';
         return h('label', { key: o.value, className: cx('sk-radio', o.disabled && 'is-disabled') },
@@ -700,7 +725,7 @@
           onChange: function (e) { cv[1](e.target.value); if (props.onChange) props.onChange(e); }
         })),
       h('div', { className: 'sk-textarea__foot' },
-        fieldHelp(helpId, invalid, msg) || h('span'),
+        fieldHelp(helpId, invalid, msg, props.errorPrefix) || h('span'),
         max ? h('span', { id: countId, className: cx('sk-textarea__count', over && 'is-over'), 'aria-hidden': 'true' }, len + ' / ' + max) : null),
       h(Live, { text: ann[0] }));
   }
@@ -1034,7 +1059,7 @@
     }, [paused[0], duration]);
     var icon = type === 'error' ? 'alert-circle' : type === 'progress' ? null : type === 'undo' ? 'trash' : 'check-circle';
     function pause() { paused[1](true); } function resume(e) { if (!e || !e.currentTarget.contains(e.relatedTarget)) paused[1](false); }
-    return h('div', { className: cx('sk-toast', 'sk-toast--' + type, props.className), onMouseEnter: pause, onMouseLeave: function (e) { if (!e.currentTarget.contains(document.activeElement)) paused[1](false); }, onFocus: pause, onBlur: resume },
+    return h('div', { role: type === 'error' ? 'alert' : undefined, className: cx('sk-toast', 'sk-toast--' + type, props.className), onMouseEnter: pause, onMouseLeave: function (e) { if (!e.currentTarget.contains(document.activeElement)) paused[1](false); }, onFocus: pause, onBlur: resume },
       type === 'progress' ? h(Spinner) : h(Icon, { name: icon, className: 'sk-toast__icon' }),
       h('div', { className: 'sk-toast__body' },
         h('p', { className: 'sk-toast__title' }, props.title),

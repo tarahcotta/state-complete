@@ -7,7 +7,8 @@ Type to filter. ↓ opens the list and moves down, ↑ moves up, Enter chooses, 
 
 ## Rules
 - **The result count is announced politely** ("5 results", or the empty text), so screen reader users know the list changed.
-- **Nothing is chosen until people choose it.** Typed text that doesn't match a chosen option is put back on blur; free text is not a value.
+- **Nothing is chosen until people choose it.** Free text is not a value.
+- **Typed text is never thrown away.** Leaving the field with text that matches no option keeps the text, sets the value to `null` and shows an error (`unmatchedText` to reword it). Text that matches an option exactly chooses it.
 - **"No matches" offers a way forward** in your `emptyText` when you can: "No matches. Check the spelling or browse all cities."
 - **Use Select instead for short lists** people scan rather than search.
 

@@ -57,6 +57,7 @@ jobs:
           node packages/react/test/test.cjs
           node packages/react/test/focus-audit.cjs
           node packages/react/test/more.cjs
+          node packages/react/test/rules.cjs
       # Code Connect: parse on every run; check property names against Figma when the token is set.
       # Publishing needs a Figma Organization or Enterprise plan. Once the file is on one, set the repository
       # variable CODE_CONNECT_PUBLISH to "true" and every push to main publishes the mappings.

@@ -52,6 +52,15 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
   await cb.press('Escape'); ok((await page.textContent('#city-out')) === 'null' && (await cb.inputValue()) === '', 'Combobox: second Esc clears');
 
 
+  await cb.fill('Porto'); await cb.press('Tab');
+  ok((await cb.inputValue()) === 'Porto' && (await page.textContent('#city-out')) === 'null' && (await cb.getAttribute('aria-invalid')) === 'true', 'Combobox: text that matches nothing stays on blur, with an error and no value');
+  await cb.fill('cairo'); await cb.press('Tab');
+  ok((await page.textContent('#city-out')) === 'cai' && (await cb.inputValue()) === 'Cairo' && !(await cb.getAttribute('aria-invalid')), 'Combobox: leaving with an exact match chooses it');
+  await cb.fill('Porto'); await cb.press('Tab');
+  ok((await cb.inputValue()) === 'Porto' && (await page.textContent('#city-out')) === 'null', 'Combobox: replacing a chosen value with unknown text clears the value but keeps the text');
+  await cb.fill(''); await cb.press('Tab');
+  ok((await page.textContent('#city-out')) === 'null' && !(await cb.getAttribute('aria-invalid')), 'Combobox: emptying the field clears it without an error');
+
   // ---- ButtonGroup
   ok(await page.evaluate(() => { const g = document.querySelector('#bg-single [role="radiogroup"]'); return g && document.getElementById(g.getAttribute('aria-labelledby')).textContent === 'Range' && g.querySelectorAll('[role="radio"]').length === 4; }), 'ButtonGroup single: radiogroup named by its label, items are radios');
   ok(await page.evaluate(() => [...document.querySelectorAll('#bg-single [role="radio"]')].map(b => b.tabIndex).join() === '-1,0,-1,-1'), 'ButtonGroup single: only the selected item is in the Tab order');

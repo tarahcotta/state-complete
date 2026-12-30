@@ -16,7 +16,7 @@ Prefer an enabled button that validates on click: show the inline errors, then m
 When a button truly can't act, `disabled` sets `aria-disabled="true"`, not the HTML `disabled` attribute. The button stays in the tab order, screen readers still announce it, and clicks do nothing. Put the reason in visible text and pass its id as `disabledReasonId`.
 
 ## Loading
-`loading` swaps the leading icon for a spinner and sets `aria-busy`. The label stays, so the width doesn't jump, and repeat clicks are ignored. Use it for actions that take longer than about 300 ms.
+`loading` swaps the leading icon for a spinner and sets `aria-busy`. Change the label to the verb in progress ("Saving…") at the same time. The button keeps the width it had, so the layout doesn't jump, and repeat clicks are ignored. Use it for actions that take longer than about 1 second; faster ones don't need it.
 
 ## The consumer provides
 - The label: a specific verb and object ("Save changes", "Send invite"), not "OK" or "Submit".
@@ -24,5 +24,5 @@ When a button truly can't act, `disabled` sets `aria-disabled="true"`, not the H
 
 ## Accessibility
 - Focus ring: `--focus-ring` with a 2px gap, so it stays visible on accent fills in both themes.
-- Target is 36px tall (WCAG 2.5.8 asks for at least 24×24).
+- Target is 40px tall by default, 32 in sm, 48 in lg and 44 in touch (WCAG 2.5.8 asks for at least 24×24).
 - Label contrast: `text-on-accent` on `bg-accent` passes 4.5:1 in Light and Dark, including hover and pressed.

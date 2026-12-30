@@ -18,7 +18,7 @@ Find the states a design or implementation is missing, and say which ones matter
 List each interactive element and each data region in the subject.
 
 ## 3. Check against the matrix
-**Interactive elements:** default · hover · pressed · focus-visible (ring visible against its background in both themes) · disabled (with a reason; `aria-disabled` for buttons) · loading (when the action takes more than ~300 ms) · selected / checked / expanded / current, where applicable · error, for inputs.
+**Interactive elements:** default · hover · pressed · focus-visible (ring visible against its background in both themes) · disabled (with a reason; `aria-disabled` for buttons) · loading (when the action takes more than ~1 s) · selected / checked / expanded / current, where applicable · error, for inputs.
 
 **Data regions** (lists, tables, cards, feeds, dashboards): loading (skeleton matching the final layout) · empty, first use (explains and offers one action) · empty, no results (shows the query and a way to clear it) · error (says what failed, keeps what loaded, offers retry) · partial (some items failed or are still loading) · success · long content (truncation, wrapping, 1 vs 1,000 items, 30% longer translated strings).
 

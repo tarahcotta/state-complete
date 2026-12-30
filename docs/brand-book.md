@@ -19,7 +19,7 @@ The source is the Figma file [State-Complete Components Kit](https://www.figma.c
 - **Sign-in doesn't reveal which accounts exist** in the generic pattern: "Email or password is incorrect." The identifier-first pattern asks for the email on its own step, so it can say "No account found for sam@acme.com". Choose the pattern deliberately: identifier-first trades enumeration resistance for clarity. Rate-limit it either way.
 - **Password reset always confirms neutrally:** "If an account exists for that email, a reset link is on its way."
 - **Destructive confirmations name the object and the scope:** "Removes Acme Studio, its 24 projects and all files for every member. This can't be undone."
-- **Sentence case everywhere**, including buttons and titles. Numerals for numbers ("3 days").
+- **Sentence case everywhere**, including buttons, titles, table headers and group headings. Numerals for numbers ("3 days").
 - **Empty states teach and offer one action:** what goes here, why it's useful, and the button that creates the first one.
 
 ## Visual foundations
@@ -29,12 +29,12 @@ Two themes, Light and Dark, with the same token names. Pick tokens by role:
 
 | Role | Tokens | Rule |
 |---|---|---|
-| Page and surfaces | `bg-canvas`, `bg-surface`, `bg-subtle` | Canvas is the page and the inside of inputs; surface is cards and shells; subtle is quiet fills. |
+| Page and surfaces | `bg-canvas`, `bg-surface`, `bg-subtle` | Canvas is the page and the inside of inputs; surface is panels, footers and the shell; cards are canvas; subtle is quiet fills. |
 | Action | `bg-accent` (+ hover, pressed), `text-on-accent` | One primary action per view. |
-| Destruction | `bg-danger` (+ hover, pressed) | Delete and revoke only. Errors use the `*-danger-subtle` / `text-danger` pair. |
+| Destruction | `bg-danger` (+ hover, pressed) | Delete and revoke only. Errors use `text-danger`, `border-danger` and `bg-danger-subtle`. |
 | Status | `bg-{success,warning,danger}-subtle` + matching `text-*` | Always paired with words or an icon. |
 | Text | `text-primary`, `text-secondary` | Secondary is for helper and meta text. Its lowest pair is 4.57:1 on `bg-subtle` in Light. |
-| Lines | `border-default` (controls, ≥3:1), `border-subtle` (dividers, decorative), `border-focus`, `border-danger` | A control's boundary always uses `border-default`. |
+| Lines | `border-default` (controls, ≥3:1), `border-subtle` (dividers and card edges, decorative), `border-focus`, `border-danger` | A control's boundary always uses `border-default`, read-only fields included. |
 | Disabled | `bg-disabled`, `text-disabled`, `border-disabled` | Fail contrast on purpose (WCAG exempts disabled controls). Never use them for placeholders or readable content. |
 
 `text-on-accent` flips from white to near-black in Dark, because `bg-accent` turns light (#818cf8) there. Don't hard-code white on accent.
@@ -49,7 +49,7 @@ Inter for UI text and Roboto Mono for code. Both are self-hosted as variable fon
 | `heading-m` | 20/28 | 600 | Dialog and drawer titles, major sections | h2 |
 | `heading-s` | 16/24 | 600 | Card, form-section and panel titles | h2–h3 |
 | `body-m` | 14/20 | 400 | Default text, field values | — |
-| `body-s` | 12/16 | 400 | Helper text, metadata. Never for errors that block a task. | — |
+| `body-s` | 12/16 | 400 | Helper text, field error messages, metadata. | — |
 | `label-m` | 14/20 | 500 | Buttons, labels, tabs, menu items | — |
 | `label-s` | 12/16 | 500 | Badges, counts, overlines | — |
 | `mono-s` | 12/16 | 400 | IDs, keys, codes, shortcuts (`ws_8F2kQ9`, ⌘K) | — |
@@ -77,7 +77,7 @@ Controls have four sizes, set once on a container with `data-size` (CSS) or the 
 | sm | 32 | Dense tools, table toolbars, filters. Checkbox and radio rows stay 24px (WCAG 2.5.8). |
 | md (default) | 40 | Most product UI. |
 | lg | 48 | Marketing, onboarding, one-question screens. |
-| touch | 44 | Phones and kiosks. Every target 44px, input text 16px so iOS doesn't zoom on focus. |
+| touch | 44 | Phones and kiosks. Every target at least 44px, input text 16px so iOS doesn't zoom on focus. Exceptions: links inside a sentence, and calendar days at 320px, which are 44 tall but 41 wide so a week fits. |
 
 Use one size per region. Mixed sizes in one form read as a hierarchy that isn't there.
 
@@ -86,7 +86,7 @@ Use one size per region. Mixed sizes in one form read as a hierarchy that isn't 
 - **Containers fill their parent:** fields, menus, listboxes, alerts, cards, forms, tables, toasts. Long text wraps. Single-line values (Select, Combobox) truncate with an ellipsis.
 - **Content-sized components hug:** Button, Badge, Tab, Crumb, Step, Button group, Avatar group. Don't stretch them: put them in a container that does the stretching.
 - **Real minimum widths:** Sign-in and Password reset 280 (a 320px phone minus margins), Calendar (7 columns), Table (scrolls horizontally in code), Pagination (its page list).
-- **Row patterns:** Breadcrumbs wrap to a second line, Pagination spreads across the width, Steps share it equally.
+- **Row patterns:** Breadcrumbs collapse their middle first, then wrap if they still don't fit, Pagination spreads across the width, Steps share it equally.
 - **In code**, every component is tested at a 320px viewport. Tabs scroll sideways inside their own list (with an inset focus ring, so scrolling can't clip it), and arrow keys scroll the focused tab into view.
 
 ## Iconography
@@ -99,9 +99,9 @@ A component passes WCAG 2.2 AA when every criterion that applies to it passes, i
 
 What the kit already shows:
 - **Contrast:** 4,340 text layers in the Figma file were checked against the backgrounds they actually sit on, in both themes: 0 failures. The token-pair audit (76 pairs) also passes. Control boundaries and focus rings meet 3:1.
-- **Targets:** 24×24 minimum. Close buttons on Alert, Notification, Modal and Drawer use a 24px hit area around a 16px icon.
+- **Targets:** 24×24 minimum, 44×44 in touch. Close buttons on Alert, Notification, Modal and Drawer use a 24px hit area around a 16px icon (44px in touch).
 - **Disabled buttons:** prefer enabled buttons that validate on click and move focus to the first error. When a button must be unavailable, use `aria-disabled` (still focusable and announced), not the `disabled` attribute.
-- **Live regions:** a danger alert uses `role="alert"`; info, success and warning use `role="status"`. Toasts are polite.
+- **Live regions:** a danger alert uses `role="alert"`; info, success and warning use `role="status"`. Toasts are polite, except errors, which use `role="alert"`.
 - **Motion:** spinners slow down and toggles stop animating under `prefers-reduced-motion`.
 - **Not proven by design files:** keyboard behavior, screen reader output, reflow at 320px (1.4.10), zoom (1.4.4) and text spacing (1.4.12). Each criterion in `wcag-2.2-aa.md` has a test; run them in code. Page-level criteria (page title, language, captions, consistent help) are the product's job, not the kit's.
 

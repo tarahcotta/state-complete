@@ -4,6 +4,21 @@ This project follows [Semantic Versioning](https://semver.org). Token renames an
 
 ## Unreleased
 
+### Changed
+Fixes from the 30 Dec 2026 audit. The Figma kit, the docs and the code gave conflicting instructions on 18 topics; each now has one answer, and `packages/react/test/rules.cjs` holds the code to it.
+
+- **`border-subtle` is decorative.** Its value doesn't change here (Figma's goes back to match it), and its note no longer lets a control rely on it. A read-only TextField did: it now uses `border-default`.
+- **Touch targets are 44px.** New `size-target` token (24px, 44px in touch) on Close buttons, the Combobox toggle, page numbers, calendar days and arrows, table sort buttons and checkboxes, menu, nav and breadcrumb links. Exceptions: links inside a sentence, and calendar days on a 320px screen (44 tall, about 39 wide).
+- **Behaviour changes to check when you upgrade:**
+  - Modal: a click on the backdrop no longer closes a dialog that holds a form field or a danger button. `closeOnBackdrop` overrides this either way.
+  - Combobox: leaving the field with text that matches nothing keeps the text, shows an error and sets the value to `null`. It used to restore the old value silently. An exact match is chosen, and emptying the field clears it. New `unmatchedText` prop.
+  - Toggle: the root is a `<label>`, so the whole row switches it.
+  - Field errors start with "Error: ". New `errorPrefix` prop for other languages.
+  - Notification: only error toasts are `role="alert"`; the rest are announced politely.
+  - Button: keeps its width while loading, so the label can change to "Saving…".
+- RadioGroup errors leave the rings neutral. The current page is a filled accent. ProgressBar and Steps errors use `text-danger`, because `bg-danger` is for destructive actions. Table and group headings are in sentence case.
+- Bug: a disabled Toggle that was on turned accent on hover.
+
 ### Renamed
 - State Coverage Checker is now **Component State Coverage** (`plugins/figma/component-state-coverage`, dev id `component-state-coverage-dev`), before its first publish, then submitted to Figma Community as plugin id `1714782994514343965` (in review). Saved results and mapping files keep working: the plugin data namespace (`state_coverage`) and the mapping format (`state-coverage-mapping`) are unchanged.
 

@@ -4,7 +4,7 @@ Where this page sits in the hierarchy.
 
 ## Rules
 - Start at the top level, end at the current page.
-- Over `maxItems` (4), the middle collapses behind a "…" button.
+- Over `maxItems` (4), the middle collapses behind a "…" button. Collapse first; what's left may wrap at 320px rather than be cut off.
 - Don't use breadcrumbs for steps in a flow; use Steps.
 
 ## Accessibility

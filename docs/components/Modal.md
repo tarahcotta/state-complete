@@ -5,7 +5,7 @@ A dialog that blocks the page until people respond, built on the native `<dialog
 ## Behavior
 - **Focus:** moves to the first field or button in the body (or `initialFocusRef`) when it opens, wraps with Tab and Shift+Tab, and returns to the trigger when it closes.
 - **The page behind is inert** and doesn't scroll.
-- **Esc, the backdrop and Close all call `onClose`** with the reason. Set `dismissible={false}` only when a choice is required; then provide the choice in the footer.
+- **Esc and Close call `onClose`** with the reason. So does a click on the backdrop, unless the dialog holds a form field or a danger button: a stray click must not lose typed input or dismiss a destructive question. `closeOnBackdrop` overrides that. Set `dismissible={false}` only when a choice is required; then provide the choice in the footer.
 - **Named by its title** (`aria-labelledby`) and described by `description` (`aria-describedby`).
 - **At 320px** it fits the screen with a 16px margin, the body scrolls inside, and footer buttons stack full width with the main action on top.
 
