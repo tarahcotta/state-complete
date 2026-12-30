@@ -158,7 +158,7 @@ Baseline: every interactive component.
 Baseline: every interactive component.
 
 - **4.1.2 Name, Role, Value (A):** role="switch" with aria-checked; loading sets aria-busy.
-- **1.4.1 Use of Color (A):** On and off differ by thumb position and an icon, not color only.
+- **1.4.1 Use of Color (A):** On and off differ by thumb position, not color only.
 - **3.2.2 On Input (A):** The change applies immediately, and the label says what it controls.
 - **2.5.3 Label in Name (A):** The accessible name starts with the visible label.
 
@@ -178,7 +178,7 @@ Baseline: every interactive component.
 - **4.1.2 Name, Role, Value (A):** role="combobox" with aria-expanded and aria-activedescendant for the highlighted option.
 - **4.1.3 Status Messages (AA):** The result count (“5 results”) is announced politely.
 - **2.1.1 Keyboard (A):** Arrow keys move, Enter chooses, Esc closes the list, then clears the input.
-- **3.3.1 Error Identification (A):** “No match” is shown in text, with a way forward.
+- **3.3.1 Error Identification (A):** “No match” is shown in text, with a way forward. Text that matches nothing stays in the field, with an error.
 
 ### Action panel
 
@@ -279,7 +279,7 @@ Baseline: every interactive component.
 
 Baseline: every interactive component.
 
-- **4.1.3 Status Messages (AA):** Errors use role="alert"; info and success use role="status".
+- **4.1.3 Status Messages (AA):** Danger uses role="alert"; info, success and warning use role="status".
 - **1.4.1 Use of Color (A):** Each type has its own icon and title, not color only.
 - **2.2.1 Timing Adjustable (A):** Alerts with an action never dismiss themselves.
 
@@ -288,7 +288,7 @@ Baseline: every interactive component.
 Baseline: every interactive component.
 
 - **2.2.1 Timing Adjustable (A):** Auto-dismiss pauses on hover and focus; toasts with an action stay until closed.
-- **4.1.3 Status Messages (AA):** Announced with role="status" without taking focus.
+- **4.1.3 Status Messages (AA):** Announced without taking focus: errors with role="alert", everything else with role="status".
 - **2.4.11 Focus Not Obscured (Minimum) (AA):** The toast stack never fully covers the focused element.
 - **2.1.1 Keyboard (A):** The action and Close are reachable by keyboard.
 
@@ -325,7 +325,7 @@ Baseline: every interactive component.
 
 - **1.3.1 Info and Relationships (A):** nav with aria-label="Breadcrumb" around an ordered list.
 - **4.1.2 Name, Role, Value (A):** The current page has aria-current="page".
-- **1.4.10 Reflow (AA):** Wraps at 320px; collapsed crumbs open with a button that has a name.
+- **1.4.10 Reflow (AA):** Long trails collapse first; what is left wraps at 320px. Collapsed crumbs open with a button that has a name.
 
 ### Pagination
 

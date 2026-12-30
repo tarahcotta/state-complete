@@ -94,7 +94,7 @@ Where this page sits in the hierarchy.
 
 ## Rules
 - Start at the top level, end at the current page.
-- Over `maxItems` (4), the middle collapses behind a "…" button.
+- Over `maxItems` (4), the middle collapses behind a "…" button. Collapse first; what's left may wrap at 320px rather than be cut off.
 - Don't use breadcrumbs for steps in a flow; use Steps.
 
 ## Accessibility
@@ -120,7 +120,7 @@ Prefer an enabled button that validates on click: show the inline errors, then m
 When a button truly can't act, `disabled` sets `aria-disabled="true"`, not the HTML `disabled` attribute. The button stays in the tab order, screen readers still announce it, and clicks do nothing. Put the reason in visible text and pass its id as `disabledReasonId`.
 
 ## Loading
-`loading` swaps the leading icon for a spinner and sets `aria-busy`. The label stays, so the width doesn't jump, and repeat clicks are ignored. Use it for actions that take longer than about 300 ms.
+`loading` swaps the leading icon for a spinner and sets `aria-busy`. Change the label to the verb in progress ("Saving…") at the same time. The button keeps the width it had, so the layout doesn't jump, and repeat clicks are ignored. Use it for actions that take longer than about 1 second; faster ones don't need it.
 
 ## The consumer provides
 - The label: a specific verb and object ("Save changes", "Send invite"), not "OK" or "Submit".
@@ -128,7 +128,7 @@ When a button truly can't act, `disabled` sets `aria-disabled="true"`, not the H
 
 ## Accessibility
 - Focus ring: `--focus-ring` with a 2px gap, so it stays visible on accent fills in both themes.
-- Target is 36px tall (WCAG 2.5.8 asks for at least 24×24).
+- Target is 40px tall by default, 32 in sm, 48 in lg and 44 in touch (WCAG 2.5.8 asks for at least 24×24).
 - Label contrast: `text-on-accent` on `bg-accent` passes 4.5:1 in Light and Dark, including hover and pressed.
 
 ## ButtonGroup
@@ -171,7 +171,7 @@ A month grid for one date or a range, with a typed date field beside it.
 - `role="grid"` with one Tab stop. Arrows move by day and week, PageUp/PageDown by month (Shift for a year), Home/End to the week's edges, Enter or Space selects.
 - Each day is named in full ("Wednesday, December 16, 2026"), with "start of range", "end of range" or "unavailable" added.
 - Selections are announced; today has `aria-current="date"`.
-- Days shrink to 34px at 320px, still above 24px (WCAG 2.5.8).
+- Days are 40×36, or 44×44 in touch. In a 320px viewport they narrow to 34px (about 39px in touch) so seven fit, still above 24px (WCAG 2.5.8).
 
 ## Card
 
@@ -221,7 +221,8 @@ Type to filter. ↓ opens the list and moves down, ↑ moves up, Enter chooses, 
 
 ## Rules
 - **The result count is announced politely** ("5 results", or the empty text), so screen reader users know the list changed.
-- **Nothing is chosen until people choose it.** Typed text that doesn't match a chosen option is put back on blur; free text is not a value.
+- **Nothing is chosen until people choose it.** Free text is not a value.
+- **Typed text is never thrown away.** Leaving the field with text that matches no option keeps the text, sets the value to `null` and shows an error (`unmatchedText` to reword it). Text that matches an option exactly chooses it.
 - **"No matches" offers a way forward** in your `emptyText` when you can: "No matches. Check the spelling or browse all cities."
 - **Use Select instead for short lists** people scan rather than search.
 
@@ -395,7 +396,7 @@ A dialog that blocks the page until people respond, built on the native `<dialog
 ## Behavior
 - **Focus:** moves to the first field or button in the body (or `initialFocusRef`) when it opens, wraps with Tab and Shift+Tab, and returns to the trigger when it closes.
 - **The page behind is inert** and doesn't scroll.
-- **Esc, the backdrop and Close all call `onClose`** with the reason. Set `dismissible={false}` only when a choice is required; then provide the choice in the footer.
+- **Esc and Close call `onClose`** with the reason. So does a click on the backdrop, unless the dialog holds a form field or a danger button: a stray click must not lose typed input or dismiss a destructive question. `closeOnBackdrop` overrides that. Set `dismissible={false}` only when a choice is required; then provide the choice in the footer.
 - **Named by its title** (`aria-labelledby`) and described by `description` (`aria-describedby`).
 - **At 320px** it fits the screen with a 16px margin, the body scrolls inside, and footer buttons stack full width with the main action on top.
 
@@ -435,7 +436,7 @@ A toast confirming something the user did, or reporting background work. **Notif
 - Render the NotificationStack once, when the app loads, and add toasts into it.
 
 ## Accessibility
-- Announced politely and never takes focus (WCAG 4.1.3).
+- Never takes focus (WCAG 4.1.3). Errors use `role="alert"`, so they interrupt; everything else is announced politely.
 - Auto-dismiss pauses while the pointer or focus is on the toast (WCAG 2.2.1), and never applies with an action.
 - Action and Close are real buttons; Close is named "Dismiss notification".
 
@@ -463,11 +464,13 @@ Moving through pages of results.
 ## Rules
 - Show the range in `summary` ("Showing 41–50 of 118").
 - Use `getHref` for real links so pages can be bookmarked; use `onChange` for in-place updates.
+- The current page is a filled accent button.
 - Previous and Next collapse to arrows on narrow screens.
 
 ## Accessibility
 - `nav` named "Pagination". The current page has `aria-current="page"`.
 - Number buttons are named "Page 6"; arrows are named "Previous page" and "Next page".
+- Page numbers follow the size mode: 36px by default, 44px in touch.
 - At the ends, Previous or Next stays visible and focusable with `aria-disabled`.
 
 ## ProgressBar
@@ -480,7 +483,7 @@ Progress of one task. **Steps** shows progress through a multi-step flow.
 
 ## Steps rules
 - Three to seven steps. Completed steps can link back (`href`).
-- Each step shows an icon and a word for its state.
+- Each step shows an icon and a word for its state. Errors use `text-danger`, never the destructive `bg-danger` fill.
 
 ## Accessibility
 - `role="progressbar"` named by its label, with a value and `aria-valuetext`. Indeterminate drops the value and sets `aria-busy`.
@@ -498,6 +501,7 @@ One choice from two to six visible options.
 
 ## Accessibility
 - A `<fieldset>` with a `<legend>`, built from native radios: Tab enters and leaves, arrow keys move the choice.
+- An error is one message on the group. The rings stay neutral: no single option is wrong.
 - `error` and `helper` are linked with `aria-describedby`; option descriptions are linked to their radio.
 - The whole label is the 24px+ target (WCAG 2.5.8).
 
@@ -597,15 +601,16 @@ Switches between peer views of the same object without leaving the page.
 A single-line text input with a persistent label, helper text, and an error message in the same slot.
 
 ## Anatomy
-Label, then input, then helper. When `error` is set it replaces the helper, the outline turns `border-danger`, and the input gets `aria-invalid="true"`. The message is tied to the input with `aria-describedby`, so screen readers read it on focus.
+Label, then input, then helper. When `error` is set it replaces the helper, the outline turns `border-danger`, the message starts with "Error:", and the input gets `aria-invalid="true"`. The message is tied to the input with `aria-describedby`, so screen readers read it on focus.
 
 ## Rules
 - **Label is always visible.** A placeholder disappears as soon as someone types, so it can't be the label (recognition over recall). Use the placeholder for format only ("name@example.com").
 - **Placeholder contrast.** Placeholders use `text-secondary`, not `text-disabled`, so they pass 4.5:1. Many kits get this wrong.
 - **Validate on blur, not on every keystroke.** Errors that appear mid-typing punish people for being unfinished.
 - **Error copy says what happened and how to fix it**: "Add the domain after @, like name@example.com", not "Invalid input".
+- **Don't type "Error:" yourself.** The component adds it, so the meaning never rests on color. Translate it with `errorPrefix`.
 - **Mark the minority.** If most fields are required, mark only the optional ones with `optional`.
-- **Read-only over disabled.** For a value the user can see but not change, `readOnly` keeps it focusable and copyable. Disabled fields drop out of the tab order and fail contrast by design.
+- **Read-only over disabled.** For a value the user can see but not change, `readOnly` keeps it focusable and copyable. Its outline stays `border-default`, because people still need to find the field. Disabled fields drop out of the tab order and fail contrast by design.
 
 ## The consumer provides
 - `label`, and `helper` and `error` text.
@@ -636,14 +641,14 @@ A switch for a setting that takes effect the moment it's flipped, with no Save b
 
 ## Rules
 - The label names the setting ("Weekly digest email"), not the action ("Turn on digest"). On or off is the state.
-- Wait for the server: `loading` shows a spinner in the knob and ignores further flips until the save resolves. If it fails, flip back and show an error near the toggle.
+- Flip it right away, then save. Set the new `checked` value together with `loading`: the knob moves, shows a spinner and ignores further flips until the save resolves. If it fails, flip back and say why near the toggle. Waiting for the server before moving the knob feels broken, and people click again.
 - If a toggle is disabled, say why in `description`: "Only workspace owners can change this."
 
 ## Accessibility
 - Rendered as `<button role="switch" aria-checked>`. Space and Enter flip it, and screen readers announce "switch, on" and "switch, off".
 - The label and description are wired with `aria-labelledby` and `aria-describedby`.
 - On/off doesn't rely on color alone: the knob position changes too. The off-state knob (`border-default`) and track outline meet 3:1 (WCAG 1.4.11).
-- The track is 40×24, the minimum target size.
+- The whole row is the target: clicking the label or description flips the switch. The track itself is 40×24.
 
 ## VerticalNav
 

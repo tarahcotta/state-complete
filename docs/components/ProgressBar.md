@@ -8,7 +8,7 @@ Progress of one task. **Steps** shows progress through a multi-step flow.
 
 ## Steps rules
 - Three to seven steps. Completed steps can link back (`href`).
-- Each step shows an icon and a word for its state.
+- Each step shows an icon and a word for its state. Errors use `text-danger`, never the destructive `bg-danger` fill.
 
 ## Accessibility
 - `role="progressbar"` named by its label, with a value and `aria-valuetext`. Indeterminate drops the value and sets `aria-busy`.

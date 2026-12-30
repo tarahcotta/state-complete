@@ -13,6 +13,6 @@ A toast confirming something the user did, or reporting background work. **Notif
 - Render the NotificationStack once, when the app loads, and add toasts into it.
 
 ## Accessibility
-- Announced politely and never takes focus (WCAG 4.1.3).
+- Never takes focus (WCAG 4.1.3). Errors use `role="alert"`, so they interrupt; everything else is announced politely.
 - Auto-dismiss pauses while the pointer or focus is on the toast (WCAG 2.2.1), and never applies with an action.
 - Action and Close are real buttons; Close is named "Dismiss notification".

@@ -8,7 +8,7 @@ export interface ButtonProps {
   variant?: 'primary' | 'secondary' | 'danger';
   /** Sets aria-disabled, not the disabled attribute: the button stays focusable and announced. Explain why nearby and point aria-describedby at it with disabledReasonId. */
   disabled?: boolean;
-  /** Shows a spinner, keeps the label and width, blocks repeat clicks, sets aria-busy. */
+  /** Shows a spinner, keeps the width the button had (so change the label to "Saving…"), blocks repeat clicks, sets aria-busy. */
   loading?: boolean;
   /** id of the text that explains why the button is unavailable. */
   disabledReasonId?: string;
@@ -33,6 +33,8 @@ export interface TextFieldProps {
   helper?: string;
   /** Replaces helper while present; sets aria-invalid. Say what happened and how to fix it. */
   error?: string;
+  /** Word put before error messages, for translation. Default "Error:"; "" leaves it out. */
+  errorPrefix?: string;
   optional?: boolean;
   required?: boolean;
   type?: string;
@@ -149,6 +151,8 @@ export interface SelectProps {
   helper?: string;
   /** Replaces helper while present; sets aria-invalid. */
   error?: string;
+  /** Word put before error messages, for translation. Default "Error:"; "" leaves it out. */
+  errorPrefix?: string;
   optional?: boolean;
   required?: boolean;
   disabled?: boolean;
@@ -169,13 +173,17 @@ export interface ComboboxProps {
   placeholder?: string;
   helper?: string;
   error?: string;
+  /** Word put before error messages, for translation. Default "Error:"; "" leaves it out. */
+  errorPrefix?: string;
   optional?: boolean;
   disabled?: boolean;
   /** Shown and announced when nothing matches. Default "No matches". */
   emptyText?: string;
+  /** Error shown when people leave text that matches no option. Default "Choose an option from the list, or clear this field." */
+  unmatchedText?: string;
   onChange?: (value: string | null, option: ComboboxOption | null) => void;
 }
-/** WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. Typed text that isn't chosen is reverted on blur. */
+/** WAI-ARIA 1.2 combobox: type to filter, arrows move, Enter chooses, Esc closes then clears. Typed text that matches nothing stays on blur, with an error and a null value. */
 export declare function Combobox(props: ComboboxProps): JSX.Element;
 
 export interface ModalProps {
@@ -194,7 +202,7 @@ export interface ModalProps {
   width?: 'narrow' | 'default' | 'wide';
   /** false: no close button, Esc and backdrop do nothing. Use only when a choice is required. */
   dismissible?: boolean;
-  /** Default true. */
+  /** Default: the backdrop closes the dialog unless it holds a form field or a danger button. */
   closeOnBackdrop?: boolean;
   /** Where focus goes on open. Default: the first field or button in the body, then the footer, then Close. */
   initialFocusRef?: { current: HTMLElement | null };
@@ -417,6 +425,8 @@ export interface RadioGroupProps {
   helper?: string;
   /** Replaces helper; marks the group invalid. */
   error?: string;
+  /** Word put before error messages, for translation. Default "Error:"; "" leaves it out. */
+  errorPrefix?: string;
   required?: boolean;
   disabled?: boolean;
   orientation?: 'vertical' | 'horizontal';
@@ -429,6 +439,8 @@ export interface TextareaProps {
   label: string;
   helper?: string;
   error?: string;
+  /** Word put before error messages, for translation. Default "Error:"; "" leaves it out. */
+  errorPrefix?: string;
   optional?: boolean;
   required?: boolean;
   /** States the limit before typing, shows "n / max", announces at 20 and 10 left and when over. Over the limit becomes an error. */

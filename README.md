@@ -22,7 +22,7 @@ A neutral, platform-agnostic design system in which every component ships every 
 
 You duplicated the [kit from Figma Community](https://www.figma.com/community/file/1713411722747473225/state-complete-components-kit) and want to use it with code. Everything below works from your copy.
 
-1. **Tokens (any plan).** Copy [`tokens/tokens.css`](tokens/tokens.css) and the [`fonts`](fonts) folder into your project. Pick variables by role, set `data-theme` for Light or Dark and `data-size` for sm, lg or touch. Your copy's variables already match.
+1. **Tokens (any plan).** Copy [`tokens/tokens.css`](tokens/tokens.css) and the [`fonts`](fonts) folder into your project. Pick variables by role, set `data-theme` for Light or Dark and `data-size` for sm, lg or touch. Your copy's Light, Dark and size variables already match; the kit's AAA modes are in Figma only for now.
 2. **React (any plan).** Load React 18, then `tokens.css`, [`packages/react/src/bundle.css`](packages/react/src/bundle.css) and [`bundle.js`](packages/react/src/bundle.js). Components are on `window.StateKit`; types are in [`index.d.ts`](packages/react/src/index.d.ts). Each component's rules are in [`docs/components`](docs/components).
 3. **Your own colors (any plan).** Edit the variables in your copy, export with the [Token Sync plugin](plugins/figma/token-sync), and rebuild with `node scripts/build.mjs`. CI checks contrast.
 4. **Code Connect (Organization or Enterprise plan only).** Figma only publishes Code Connect from files on those plans. On Professional or Starter, Dev Mode shows each component's description instead: a React example, how Figma properties map to props, and a link to the doc. On Organization or Enterprise:
